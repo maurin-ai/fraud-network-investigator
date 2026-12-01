@@ -92,9 +92,61 @@ def alerts(con, partition="test", sort="score_hgb_desc", decision=None, pay_ccy=
             "pages": (total + page_size - 1) // page_size, "rows": [dict(r) for r in rows]}
 
 
-def facets(con) -> dict:
-    return {"pay_ccy": [r[0] for r in con.execute("SELECT DISTINCT pay_ccy FROM scored ORDER BY 1")],
-            "fmt": [r[0] for r in con.execute("SELECT DISTINCT fmt FROM scored ORDER BY 1")]}
+def facets(con, table: str = "scored") -> dict:
+    if table not in ("scored", "tx"):
+        raise ValueError("table must be scored or tx")
+    return {"pay_ccy": [r[0] for r in con.execute(f"SELECT DISTINCT pay_ccy FROM {table} ORDER BY 1")],
+            "fmt": [r[0] for r in con.execute(f"SELECT DISTINCT fmt FROM {table} ORDER BY 1")]}
+
+
+# ----------------------------------------------------------------- mode (benchmark vs demo)
+
+def db_meta(con) -> dict:
+    return {r[0]: json.loads(r[1]) for r in con.execute("SELECT key, value FROM meta")}
+
+
+def db_mode(con) -> str:
+    """``demo`` for the FNI synthetic demo database, ``benchmark`` for the IBM index (no mode key)."""
+    row = con.execute("SELECT value FROM meta WHERE key = 'mode'").fetchone()
+    return json.loads(row[0]) if row else "benchmark"
+
+
+TX_SORTS = {"time_asc": "minute ASC, source_line ASC", "time_desc": "minute DESC, source_line DESC"}
+
+
+def transactions(con, sort="time_asc", pay_ccy=None, fmt=None, account=None, page=1, page_size=50) -> dict:
+    """Label-free, score-free listing of transactions (demo mode: there is no model to rank them)."""
+    if sort not in TX_SORTS:
+        raise ValueError(f"sort must be one of {list(TX_SORTS)}")
+    for name, v, hi in (("page", page, None), ("page_size", page_size, MAX_PAGE_SIZE)):
+        if isinstance(v, bool) or not isinstance(v, (int, np.integer)) or v < 1 or (hi and v > hi):
+            raise ValueError(f"{name} must be an integer >= 1{f' and <= {hi}' if hi else ''}, got {v!r}")
+    where, args = ["1 = 1"], []
+    for col, val in (("pay_ccy", pay_ccy), ("fmt", fmt)):
+        if val:
+            where.append(f"{col} = ?")
+            args.append(val)
+    if account:
+        where.append("(src = ? OR dst = ?)")
+        args += [account, account]
+    w = " AND ".join(where)
+    total = con.execute(f"SELECT COUNT(*) FROM tx WHERE {w}", args).fetchone()[0]
+    rows = con.execute(f"SELECT {TX_COLS} FROM tx WHERE {w} ORDER BY {TX_SORTS[sort]} LIMIT ? OFFSET ?",
+                       args + [int(page_size), (int(page) - 1) * int(page_size)]).fetchall()
+    return {"total": total, "page": int(page), "page_size": int(page_size),
+            "pages": (total + int(page_size) - 1) // int(page_size), "rows": [dict(r) for r in rows]}
+
+
+def demo_overview(con) -> dict:
+    """Overview of the demo database, from its own meta table only (no benchmark file is read)."""
+    m = db_meta(con)
+    n = con.execute("SELECT COUNT(*) FROM tx").fetchone()[0]
+    return {"mode": "demo", "dataset": m["dataset"], "transactions": n,
+            "accounts": con.execute("SELECT COUNT(*) FROM (SELECT src AS a FROM tx UNION SELECT dst FROM tx)").fetchone()[0],
+            "currencies": [r[0] for r in con.execute("SELECT DISTINCT pay_ccy FROM tx ORDER BY 1")],
+            "guided_cases": m["guided_cases"], "notes": m["notes"],
+            "model": {"available": False,
+                      "note": "No model in this demo: no score or decision exists for these transactions."}}
 
 
 # ----------------------------------------------------------------- context
@@ -266,8 +318,11 @@ def overview(root: str | Path = ".") -> dict:
     fmn = json.loads((r / "data/interim/ibm/hi-small_features_v1_1.manifest.json").read_text())
     lr_val_ap = [g for g in lr["logistic_regression_grid"] if g["C"] == lr["selected"]["C"]][0]["validation_average_precision"]
     return {
+        "mode": "benchmark",
         "data": {"name": "IBM AML-Data HI-Small", "nature": "synthetic (IBM multi-agent simulator)",
                  "license": "CDLA-Sharing-1.0", "table_sha256": fm["table"]["sha256"],
+                 # original HI-Small_Trans.csv, as recorded in the feature-table manifest (never re-hashed here)
+                 "original_csv_sha256": fmn.get("derived_from", {}).get("original_sha256"),
                  "note": "Synthetic data. Labels come from the simulator, not from investigations."},
         "split": {"bounds": fmn["bounds"], "partitions": fmn["stats"]["partitions"],
                   "burn_in": "2022-09-01 (history only, not used to fit)",

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   portable-tests:
-    name: Python 3.14 · portable tests and demo
+    name: Python 3.14 · portable tests and demos
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,3 +33,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m fni demo --out outputs/ci-demo
+      - name: Build the self-contained explorer demo
+        env:
+          PYTHONPATH: src
+        run: python -m fni explorer-demo --build-only --out outputs/ci-explorer-demo

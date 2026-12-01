@@ -1,19 +1,19 @@
 # LinkedIn Projects entry
 
-Draft; the repository is private during review. Use the link publicly after publication.
+Draft for the public repository. The explorer demo runs locally after installation; it is not a hosted website.
 
 **Title**
 
 Fraud Network Investigator | Machine Learning & Graph Analytics
 
-**Description** (1157 characters)
+**Description**
 
 > Built an end-to-end Python project for investigating suspicious transfers in IBM's synthetic AML-Data HI-Small: 5.08 million transactions, from data ingestion to a local investigation interface.
 >
 > • Engineered 27 transaction and historical features, using earlier minutes only for account and pair history.
 > • Compared logistic regression and HistGradientBoosting with chronological train/validation/test partitions. On 1.02 million held-out transactions, test average precision was 0.422 for HGB versus 0.073 for logistic regression.
 > • Built a read-only SQLite explorer with searchable alerts, frozen model decisions, source-file traceability and bounded transaction graphs. Simulator labels remain hidden until explicitly revealed.
-> • Added 263 automated tests and GitHub Actions CI. The Linux workflow runs the portable tests and builds the included synthetic demo without the IBM dataset.
+> • Added 289 automated tests and GitHub Actions CI. The Linux workflow runs the portable tests and builds the included synthetic demos without the IBM dataset.
 >
 > Developed with Claude Code assistance and ChatGPT review. I defined requirements, reviewed deliveries and accepted changes. The data is synthetic; model scores are rankings, not calibrated probabilities.
 >
@@ -34,7 +34,7 @@ Python · Machine Learning · Feature Engineering · Data Engineering · scikit-
 | Alert rate 0.64 % / 1.04 % on test | `reports/benchmark-v1/summary.json` → `test.operating_points.*.alert_rate` |
 | Labels blocked unless revealed | `src/fni/explorer/api.py` (`connect`, SQLite authorizer); `tests/test_explorer.py` |
 | Reload check before freezing | `src/fni/baseline.py` `verify_baseline`; `tests/test_baseline.py`, `tests/test_final_eval.py` |
-| 263 tests collected; macOS without IBM artifacts: 258 pass, 5 skip; Linux CI: 255 pass, 8 skip | `docs/REPRODUCING.md`; [verified CI run after the fixes](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154) |
+| 289 tests collected; macOS without IBM artifacts: 284 pass, 5 skip | `docs/REPRODUCING.md`; `tests/test_explorer_demo.py`; Linux verification is recorded after CI completes |
 
 ## Wording to avoid
 

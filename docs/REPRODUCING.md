@@ -53,7 +53,8 @@ This path does **not** train models, does not use IBM data, and does not start t
 | **Optional integrations:** `test_config_fixture_is_identical_to_frozen_config` (configs copy == frozen config) and `test_summary_equals_a_fresh_build_from_the_frozen_sources` | Yes: the frozen `outputs/ibm-hi-small/` JSON files | Skipped |
 
 With every IBM artifact present, the suite ran **215 passed** before the pre-publication fixes; in a clean checkout,
-**210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
+**210 passed, 5 skipped**. With the explorer demo: **289 tests collected**, **284 passed, 5 skipped** on macOS
+without the IBM artifacts. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
 without the IBM artifacts. Linux CI after the fixes verified **255 passed, 8 skipped** (see below).
 The full suite with IBM artifacts has not been re-run on this copy.
 
@@ -146,7 +147,7 @@ refuses to write a file containing absolute paths or row identifiers.
 
 ## What to publish (code release) and what not
 
-Nothing has been published. This is the proposed split. `.gitignore` already enforces the "no" rows.
+This is the split used by the public repository. `.gitignore` enforces the "no" rows.
 
 | Publish? | Path | Size | Why |
 |---|---|---:|---|

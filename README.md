@@ -174,8 +174,24 @@ validation, the network graph and the HTML report.
 .venv/bin/python -m fni generate-synthetic --out /tmp/fni-check --seed 20260901   # byte-identical to data/synthetic/
 .venv/bin/python -m fni demo --out outputs/demo-local                             # ingest, analyze, graph, HTML
 open outputs/demo-local/network.html
-.venv/bin/python -m pytest -q                                                     # 258 pass, 5 skip without IBM files
+.venv/bin/python -m pytest -q                                                     # 284 pass, 5 skip without IBM files
 ```
+
+### A2. Explorer demo: guided cases on FNI synthetic data, no download
+
+```bash
+.venv/bin/python -m fni explorer-demo            # builds outputs/explorer-demo/, serves http://127.0.0.1:8810
+.venv/bin/python -m fni explorer-demo --build-only   # build and check the demo database, no server
+```
+
+This opens the same explorer on **FNI synthetic demonstration data — not IBM data**: the project's own
+deterministic sample, rebuilt into a separate database. It needs no IBM file, no model, no frozen result and no
+network. Three guided cases (circular transfers, transfers accumulating at a collection hub, a payroll-like
+distribution) open a transaction with its timeline and bounded graph of earlier transfers. They are authored
+examples of structures, not cases found by a model. There is **no model in the demo**, so no score or decision is
+shown. The generator's labels are hidden unless revealed. Every case can be downloaded as a printable HTML report or as
+JSON. The default report contains no labels; after an explicit reveal, both formats can include them, in a separate
+retrospective section. Reports name their data source, the hash of the source CSV and the data license. See [docs/EXPLORER.md](docs/EXPLORER.md#demo-mode-fni-synthetic-data).
 
 ### B. Full path: IBM HI-Small, the benchmark and the explorer
 
@@ -243,13 +259,15 @@ label, **not a prediction**. Each view is capped by account and transfer budgets
 ## Continuous integration
 
 [GitHub Actions](https://github.com/maurin-ai/fraud-network-investigator/actions/workflows/tests.yml)
-installs the pinned dependencies, runs pytest, and builds the included synthetic demo on Linux.
+installs the pinned dependencies, runs pytest, and builds both the synthetic HTML report and the self-contained
+explorer demo on Linux.
 It does not download the IBM dataset or reproduce the full ML benchmark.
 
 Before the pre-publication fixes, CI on Ubuntu 26.04 / Python 3.14.10 reported **208 passed, 7 skipped** (five
 skips need the optional IBM artifacts; two need a case-insensitive filesystem), and the clean macOS checkout
 **210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS
-without the IBM artifacts, **258 passed, 5 skipped**. The
+without the IBM artifacts, **258 passed, 5 skipped**. With the explorer demo (2026-12-01):
+**289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. The previous
 [Linux CI run for commit `682aea1`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154)
 verified **255 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10, and generated the synthetic demo successfully.
 Five skips require the optional IBM artifacts; three require a case-insensitive filesystem.

@@ -95,3 +95,50 @@ if the re-derived validation alert counts differ from the frozen ones.
   * The HTTP layer accepts only plain decimal digits and returns 400 before any query. `api.case` and `api.context`
     validate again.
   * Paging (`page` ≥ 1, `page_size` 1–200) is rejected when out of range, not clamped. An unknown `source_line` returns 404.
+
+## Demo mode (FNI synthetic data)
+
+`fni explorer-demo` (port 8810; `--build-only` to build and exit) runs the same server and page on a separate,
+demo-only database built from the project's own deterministic sample. No IBM file, model, frozen result or network
+access is needed.
+
+* **Build** (`src/fni/explorer/demo.py`): `fni.synthetic.generate(seed=20260901)` writes the CSV (byte-identical to
+  `data/synthetic/`) into `outputs/explorer-demo/data/`, the normal ingestion rules validate it (358 accepted,
+  6 rejected), and `outputs/explorer-demo/explorer-demo.sqlite` is written to a new temporary file and renamed. Before
+  any write, outputs are checked against the repository's source and benchmark files (collision guard, protected
+  folders, no writing through links).
+* **Explicit mode, no fabricated benchmark data.** The database stores `mode = demo` in `meta`. In demo mode the
+  server builds its overview from that database only (`api.demo_overview`). It never calls `api.overview`, which
+  reads IBM artifacts. The `scored` and `features` tables exist but are empty: no score or decision exists, so
+  none is shown. `/api/alerts` answers 404 with an explanation, and listing uses `/api/transactions` (time order,
+  label-free).
+* **Same context rules as the benchmark:** history strictly before the event's minute, same-minute transfers
+  excluded, one edge per transfer (direction, repeats and self-transfers kept), account and transfer limits with
+  omission counts, per-currency totals.
+* **Labels:** the generator's designed labels sit in the `labels` table behind the same SQLite authorizer; only an
+  explicit, retrospective reveal reads them.
+* **Guided cases** (`GUIDED_CASES`): lines 123 (circular transfers, 2 hops), 174 (collection hub) and 348 (payroll-like
+  distribution). The build verifies that each case's structure lines appear in its bounded context. They are authored
+  examples, not detections.
+* **Case report** (`src/fni/explorer/report.py`; `/api/report/<line>.json|.html`, both modes): dataset identity,
+  selected transaction with its source line, the model decision (or "not available"), earlier transfers, limits and
+  omission counts, per-currency summary, and a statement that the report contains observations, not conclusions.
+  The HTML is printable, has no JavaScript, and escapes every value.
+  * **Labels:** none by default, in either format. With `reveal_labels=1`, which the page offers only after the label
+    has been revealed, **both** the HTML and the JSON include them in a separate retrospective section after the
+    conclusions.
+  * **Provenance:** each hash is named for its file. The demo reports the SHA-256 of the demo CSV. A benchmark report
+    gives the SHA-256 of `HI-Small_Trans.csv` as recorded in the feature-table manifest (`derived_from.original_sha256`;
+    the CSV is not re-read) and, separately, the SHA-256 of the feature table. A missing hash is shown as "not
+    available", never replaced by another file's hash.
+  * **Licensing:** attribution, license name and official link: IBM data under CDLA-Sharing-1.0
+    (<https://cdla.dev/sharing-1-0/>); FNI synthetic data under the project's MIT License
+    (<https://spdx.org/licenses/MIT.html>). Only plain `https://` links are rendered as links; anything else is
+    shown as escaped text.
+  * **Guided cases:** a guided case is only attached to the transaction it was written for. Any other combination
+    is HTTP 400.
+* **Rebuilds:** the CSV, ground truth, database and manifest are prepared and validated in a private staging folder
+  and moved into place only after every check passes. A failure during preparation or validation leaves the
+  previous demo complete. Publication replaces four files separately; an interruption between replacements
+  can leave a mixed set, which requires rebuilding the demo. The guided cases are authored for the line numbers
+  of seed 20260901; this is the supported seed, and other seeds may fail case validation.
