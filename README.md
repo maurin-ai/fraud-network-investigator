@@ -22,6 +22,9 @@ Every alert links back to the original source-file line.
 
 ![Investigate an alert and its earlier transaction network](docs/screenshots/explorer_05_case_context_hop2.jpg)
 
+<sub>Explorer screenshots show records of IBM AML-Data HI-Small (synthetic), licensed under
+[CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/); see [docs/screenshots/README.md](docs/screenshots/README.md).</sub>
+
 **Start here:** [small demo and full reproduction](docs/REPRODUCING.md) ·
 [versioned benchmark results](reports/benchmark-v1/summary.json) ·
 [project walkthrough and exercises, in Portuguese](docs/PROJECT_WALKTHROUGH.md)
@@ -50,7 +53,7 @@ flowchart TB
     D --> E["Train on train<br/>logistic regression · HistGradientBoosting"]
     E --> F["Select and set thresholds<br/>on validation only"]
     F --> G["fni final-freeze<br/>hash every artifact"]
-    G --> H["fni final-score<br/>test scored ONCE<br/>(run-once marker)"]
+    G --> H["fni final-score<br/>test scored once<br/>(marker per output folder)"]
     H --> I["fni explorer-index<br/>read-only SQLite,<br/>hash-bound to the freeze"]
     C --> I
     I --> J["fni explorer<br/>127.0.0.1:8800"]
@@ -83,10 +86,16 @@ flowchart TB
 | **Case details (label hidden by default)** | **Case details (retrospective label reveal)** |
 | ![Case](docs/screenshots/explorer_03_case_label_hidden.jpg) | ![Revealed](docs/screenshots/explorer_06_case_label_revealed.jpg) |
 
+<sub>These screenshots contain records of IBM AML-Data HI-Small (synthetic) under
+[CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/), as reformatted by the explorer. Source, license and change notice:
+[docs/screenshots/README.md](docs/screenshots/README.md).</sub>
+
 ## Main results (IBM HI-Small, frozen first experiment)
 
 Two candidates were tuned and selected on **validation**, frozen with SHA-256 hashes, and scored **once** on the
-**test** period. A run-once marker refuses any second test scoring. Full details:
+**test** period. The run wrote a marker in its output folder, and `final-score` refuses a second scoring into a
+folder that has one. The marker does not stop a deliberate re-run into another folder: keeping the test
+one-time is a protocol commitment, documented in the reports, not something the code can enforce. Full details:
 [RELATORIO_AVALIACAO_FINAL.md](RELATORIO_AVALIACAO_FINAL.md) (Portuguese) and [docs/ML_PROTOCOL.md](docs/ML_PROTOCOL.md) §11.
 A versioned, aggregate copy of every number below, with the candidates, partitions, thresholds, limitations and
 the SHA-256 of each source file, is in [reports/benchmark-v1/summary.json](reports/benchmark-v1/summary.json). The
@@ -165,7 +174,7 @@ validation, the network graph and the HTML report.
 .venv/bin/python -m fni generate-synthetic --out /tmp/fni-check --seed 20260901   # byte-identical to data/synthetic/
 .venv/bin/python -m fni demo --out outputs/demo-local                             # ingest, analyze, graph, HTML
 open outputs/demo-local/network.html
-.venv/bin/python -m pytest -q                                                     # 210 pass, 5 skip without IBM files
+.venv/bin/python -m pytest -q                                                     # 258 pass, 5 skip without IBM files
 ```
 
 ### B. Full path: IBM HI-Small, the benchmark and the explorer
@@ -223,8 +232,10 @@ RELATORIO_*.md      per-delivery reports (Portuguese)
 .venv/bin/python -m fni split data/synthetic/fni-synthetic-v1_trans.csv --out outputs/split-local
 ```
 
-Every command checks its planned outputs against its inputs **before writing anything**, including symlinks,
-hard links and case variants. On a collision it exits with code 2 and writes nothing. Each output carries a
+The commands that read input files (`ingest`, `demo`, `split`, `profile`, `window`, `sort-file`, `build-features`, `train-baseline`, `hgb-fit`, `hgb-select`, `final-freeze`, `final-score` and `explorer-index`) check their planned outputs, including temporary files, against
+those inputs **before writing anything**: relative paths, symlinks, hard links and case variants are caught.
+On a collision the command exits with code 2 and writes nothing. `generate-synthetic` reads no input file, and
+`explorer` only reads. Each output carries a
 `provenance` block with the source path, the SHA-256 of the source bytes and the tool version.
 In the HTML report, a node is a `bank:account` and each arrow is one transfer. Orange marks the dataset's
 label, **not a prediction**. Each view is capped by account and transfer budgets that never look at labels.
@@ -235,9 +246,11 @@ label, **not a prediction**. Each view is capped by account and transfer budgets
 installs the pinned dependencies, runs pytest, and builds the included synthetic demo on Linux.
 It does not download the IBM dataset or reproduce the full ML benchmark.
 
-Verified on Ubuntu 26.04 / Python 3.14.10: **208 passed, 7 skipped**. Five skips require the optional IBM
-artifacts; two require a case-insensitive filesystem. On the clean macOS checkout the corresponding
-result was **210 passed, 5 skipped**. The complete local suite with IBM artifacts has **215 tests**.
+Before the pre-publication fixes, CI on Ubuntu 26.04 / Python 3.14.10 reported **208 passed, 7 skipped** (five
+skips need the optional IBM artifacts; two need a case-insensitive filesystem), and the clean macOS checkout
+**210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS without the IBM
+artifacts, **258 passed, 5 skipped**. The Linux CI run has **not** been repeated yet; one more test is limited
+to case-insensitive filesystems, so 8 skips are expected there.
 
 ## Development note
 
@@ -248,6 +261,14 @@ at each step.
 
 ## License
 
-The project code is distributed under the [MIT License](LICENSE). IBM AML-Data has its own
-**CDLA-Sharing-1.0** data license and is not included in this repository. The included FNI sample
-was generated specifically for this project. See [data sources](docs/DATA_SOURCE.md).
+The project code is distributed under the [MIT License](LICENSE). Third-party material in this repository keeps
+its own license:
+
+* The HTML reports in `outputs/*/network.html` embed **plotly.js v4.1.1** (MIT) and the 165 package instances
+  bundled with it (MIT, BSD-3-Clause, ISC, Zlib). Their notices are inside each HTML file and in
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), which also records how they were identified and what remains unverified.
+* The explorer screenshots (`docs/screenshots/explorer_02` to `explorer_06`) show records of **IBM AML-Data**,
+  licensed under **CDLA-Sharing-1.0**; see [docs/screenshots/README.md](docs/screenshots/README.md).
+
+The IBM dataset itself is not included. The FNI sample in `data/synthetic/` was generated for this project and
+contains no IBM data. See [data sources](docs/DATA_SOURCE.md).

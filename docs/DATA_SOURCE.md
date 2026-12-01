@@ -144,3 +144,18 @@ reading). The difference is too small to decide anything. The implied received/p
 (e.g. US Dollar → Euro from 0.67 to 1.00), so a fixed exchange rate cannot be
 inferred either. Amounts are therefore never converted and never added across currencies.
 Models see each amount together with its currency.
+
+## 7. IBM records redistributed in this repository (added 2026-12-01)
+
+The IBM dataset, the derived tables, the models and the per-transaction scores are **not** in this repository
+(`.gitignore`: `data/raw/`, `data/interim/`, `models/`, `outputs/ibm-hi-small/`). Two kinds of IBM-derived
+material are included:
+
+| Material | Kind under CDLA-Sharing-1.0 | What the project does |
+|---|---|---|
+| `reports/benchmark-v1/summary.json`, the numbers in README and reports, `explorer_01_overview.jpg` | **Results** (§1.11): outputs of computational use with no more than a de minimis portion of the Data | §3.5: no obligations. The source is still credited |
+| `docs/screenshots/explorer_02` to `explorer_06` | Shows a **subset of Data** (§1.9: Publish covers "all or a subset of Data"), reformatted for display | Published under the unmodified agreement with a link to its text (§3.3), with the data provider credited (§3.1(c)) and the display changes stated (§3.1(b)); see [screenshots/README.md](screenshots/README.md). Each image carries a caption band with the source and license |
+
+The license text was read at <https://cdla.dev/sharing-1-0/> (page last updated 2019-12-01) on 2026-12-01.
+Masking the identifiers in the screenshots would not by itself replace these conditions and was not used.
+This section records the project's reading of the agreement; it is not legal advice.

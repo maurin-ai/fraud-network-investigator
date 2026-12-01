@@ -9,12 +9,24 @@
   difference, NOT overlap of separate intervals), and verifies that reloading the chosen
   pipeline reproduces its scores and alerts.
 * Test and tail rows are discarded inside each CSV chunk by ``baseline.load_train_validation``.
+
+Integrity (pre-publication fixes, 2026-12-01):
+* Both functions refuse, BEFORE writing, outputs that alias an input (``safety`` guard: relative
+  paths, symlinks, hard links, case variants) or a directory that holds an input.
+* ``fit_one`` writes into a staging directory and publishes the configuration's artifacts with a
+  rename, ``metrics.json`` last; a failure leaves any previous result for that configuration intact.
+* ``select`` accepts the grid only if every fit is bound to THIS configuration (SHA-256) and THIS
+  table, the recorded and effective pipeline parameters equal the frozen ones, no fit is missing or
+  foreign, and reloading the chosen pipeline reproduces the saved row order, scores (bit for bit) and
+  decisions at both thresholds. Otherwise it raises ``SelectionError`` and writes nothing; the
+  results JSON is published atomically.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import platform
 import sys
 import time
@@ -33,6 +45,24 @@ from sklearn.preprocessing import OrdinalEncoder
 from .baseline import (ALERT_RATE, CATEGORICAL, SEED, bootstrap_ap, confusion_at,
                        load_train_validation, threshold_at_rate)
 from .modeling import FEATURES, TARGET
+from .safety import assert_no_collision, assert_no_input_inside, tmp_json, write_json_atomic
+
+ARTIFACTS = ("pipeline.joblib", "validation_scores.npy", "validation_source_line.npy", "metrics.json")
+
+
+class SelectionError(RuntimeError):
+    """The fitted grid does not match the frozen configuration or does not reproduce."""
+
+
+def _norm(v):
+    """Normalise a parameter value the way metrics.json stores it (JSON with default=str)."""
+    return json.loads(json.dumps(v, default=str))
+
+
+def _param_mismatches(params: dict, cfg: dict, lr: float, max_iter: int) -> dict:
+    want = {**cfg["fixed_params"], "learning_rate": lr, "max_iter": max_iter}
+    return {k: {"expected": _norm(v), "found": _norm(params.get(k, "<missing>"))}
+            for k, v in want.items() if _norm(params.get(k, "<missing>")) != _norm(v)}
 
 NUMERIC = [f for f in FEATURES if f not in CATEGORICAL]
 
@@ -74,8 +104,14 @@ def fit_one(cfg_path: str, lr: float, max_iter: int, out_dir: str) -> dict:
 
     cfg, cfg_sha = load_config(cfg_path)
     cid = config_id(lr, max_iter)
-    out = Path(out_dir) / cid
-    out.mkdir(parents=True, exist_ok=True)
+    if lr not in cfg["grid"]["learning_rate"] or max_iter not in cfg["grid"]["max_iter"]:
+        raise ValueError(f"({lr}, {max_iter}) is not in the frozen grid; the grid is not extended")
+    final = Path(out_dir) / cid
+    stage, old = Path(out_dir) / f".{cid}.partial", Path(out_dir) / f".{cid}.old"
+    inputs = [cfg_path, cfg["table"]["path"]]
+    # nothing is created, removed or written before this passes
+    assert_no_collision(inputs, [d / a for d in (final, stage, old) for a in ARTIFACTS] + [final, stage, old])
+    assert_no_input_inside(inputs, [final, stage, old])
     log(f"{cid}: loading train/validation (test and tail discarded while reading)")
     t0 = time.perf_counter()
     frames, info = load_train_validation(cfg["table"]["path"], cfg["table"]["sha256"])
@@ -94,9 +130,12 @@ def fit_one(cfg_path: str, lr: float, max_iter: int, out_dir: str) -> dict:
         score_s = time.perf_counter() - t2
     yva = val[TARGET].to_numpy()
     ap = float(average_precision_score(yva, s))
-    np.save(out / "validation_scores.npy", s)                       # exact, native dtype
-    np.save(out / "validation_source_line.npy", val["source_line"].to_numpy())
-    joblib.dump(pipe, out / "pipeline.joblib")
+    import shutil
+    shutil.rmtree(stage, ignore_errors=True)     # our own leftover from an interrupted run
+    stage.mkdir(parents=True)
+    np.save(stage / "validation_scores.npy", s)                     # exact, native dtype
+    np.save(stage / "validation_source_line.npy", val["source_line"].to_numpy())
+    joblib.dump(pipe, stage / "pipeline.joblib")
     enc = pipe.named_steps["encode"].named_transformers_["categorical"]
     res = {
         "config_id": cid, "learning_rate": lr, "max_iter": max_iter,
@@ -115,8 +154,14 @@ def fit_one(cfg_path: str, lr: float, max_iter: int, out_dir: str) -> dict:
         "versions": {"python": platform.python_version(), "sklearn": sklearn.__version__, "numpy": np.__version__},
         "test_rows_scored": 0,
     }
-    (out / "metrics.json").write_text(json.dumps(res, indent=2, default=str) + "\n")
-    log(f"{cid}: validation AP = {ap:.6f}; written {out}")
+    write_json_atomic(stage / "metrics.json", res)   # metrics.json last: marks the set complete
+    # publish: the previous result (if any) is moved aside only after the new set is complete
+    shutil.rmtree(old, ignore_errors=True)
+    if final.exists():
+        os.replace(final, old)
+    os.replace(stage, final)
+    shutil.rmtree(old, ignore_errors=True)
+    log(f"{cid}: validation AP = {ap:.6f}; written {final}")
     return res
 
 
@@ -155,13 +200,48 @@ def select(cfg_path: str, grid_dir: str, logreg_dir: str, logreg_model: str, out
 
     cfg, cfg_sha = load_config(cfg_path)
     grid_dir = Path(grid_dir)
+    expected = {config_id(lr, it): (lr, it) for lr in cfg["grid"]["learning_rate"] for it in cfg["grid"]["max_iter"]}
+    # --- protection BEFORE anything else: the results file must not alias any input
+    inputs = [cfg_path, cfg["table"]["path"], Path(logreg_dir) / "results.json", logreg_model, measurements]
+    inputs += [grid_dir / c / a for c in expected for a in ARTIFACTS]
+    assert_no_collision(inputs, [out_json, tmp_json(out_json)])
+
+    # --- the grid must be exactly this configuration's grid, fitted on this table
+    problems = []
+    stray = sorted(p.name for p in grid_dir.glob("lr*_it*") if p.is_dir() and p.name not in expected)
+    if stray:
+        problems.append(f"grid directory holds fits that are not in this configuration: {stray}")
     rows = []
-    for lr in cfg["grid"]["learning_rate"]:
-        for it in cfg["grid"]["max_iter"]:
-            p = grid_dir / config_id(lr, it) / "metrics.json"
-            if not p.exists():
-                raise FileNotFoundError(f"missing configuration {config_id(lr, it)}: run the whole grid first")
-            rows.append(json.loads(p.read_text()))
+    for cid, (lr, it) in expected.items():
+        p = grid_dir / cid / "metrics.json"
+        missing = [a for a in ARTIFACTS if not (grid_dir / cid / a).exists()]
+        if missing:
+            problems.append(f"{cid}: missing {missing}: run the whole grid first")
+            continue
+        r = json.loads(p.read_text())
+        if r.get("config_sha256") != cfg_sha:
+            problems.append(f"{cid}: fitted with configuration {str(r.get('config_sha256'))[:12]}, "
+                            f"not {cfg_sha[:12]} ({cfg_path})")
+        if (r.get("config_id"), r.get("learning_rate"), r.get("max_iter")) != (cid, lr, it):
+            problems.append(f"{cid}: metrics.json describes {r.get('config_id')} lr={r.get('learning_rate')} "
+                            f"max_iter={r.get('max_iter')}")
+        if r.get("table_read", {}).get("table_sha256_as_read") != cfg["table"]["sha256"]:
+            problems.append(f"{cid}: fitted on table {str(r.get('table_read', {}).get('table_sha256_as_read'))[:12]}, "
+                            f"configuration names {cfg['table']['sha256'][:12]}")
+        bad = _param_mismatches(r.get("params", {}), cfg, lr, it)
+        if bad:
+            problems.append(f"{cid}: recorded parameters differ from the configuration: {bad}")
+        rows.append(r)
+    if problems:
+        raise SelectionError("HGB grid rejected, nothing written:\n  " + "\n  ".join(problems))
+    for r in rows:  # effective parameters of every saved pipeline
+        pipe_r = joblib.load(grid_dir / r["config_id"] / "pipeline.joblib")
+        bad = _param_mismatches(pipe_r[-1].get_params(), cfg, r["learning_rate"], r["max_iter"])
+        if bad or list(pipe_r.feature_names_in_) != list(FEATURES):
+            problems.append(f"{r['config_id']}: saved pipeline parameters differ from the configuration: "
+                            f"{bad or 'input feature order'}")
+    if problems:
+        raise SelectionError("HGB grid rejected, nothing written:\n  " + "\n  ".join(problems))
     meas = _measurements(Path(measurements))
     for r in rows:
         r["measured"] = meas.get(r["config_id"])
@@ -177,18 +257,37 @@ def select(cfg_path: str, grid_dir: str, logreg_dir: str, logreg_model: str, out
     pipe = joblib.load(bdir / "pipeline.joblib")
     s = pipe.decision_function(val[FEATURES])
     thr = threshold_at_rate(saved, ALERT_RATE)
-    verification = {
-        "row_order_matches": bool((saved_lines == val["source_line"].to_numpy()).all()),
-        "scores_bitwise_equal": bool(np.array_equal(s, saved)),
-        "max_abs_diff": float(np.max(np.abs(s - saved))),
-        "alerts_reproduced": int((s >= thr["threshold"]).sum()), "alerts_expected": thr["alerts"],
-    }
+    same_rows = saved_lines.shape == val["source_line"].shape and bool(
+        (saved_lines == val["source_line"].to_numpy()).all())
+    same_scores = same_rows and s.dtype == saved.dtype and bool(np.array_equal(s, saved))
     op = {**thr, **confusion_at(saved, yva, thr["threshold"])}
     prec, rec, ts = precision_recall_curve(yva, saved)
     f1 = 2 * prec[:-1] * rec[:-1] / np.maximum(prec[:-1] + rec[:-1], 1e-12)
     i = int(np.argmax(f1))
     f1_point = {"threshold": float(ts[i]), "threshold_hex": float(ts[i]).hex(), "f1": float(f1[i]),
                 **confusion_at(saved, yva, float(ts[i]))}
+    decisions = {}
+    for name, t in (("primary", thr["threshold"]), ("f1_secondary", f1_point["threshold"])):
+        rep = confusion_at(s, yva, t) if same_rows else {}
+        decisions[name] = {"reproduced": bool(same_rows and np.array_equal(s >= t, saved >= t)
+                                              and (rep["TP"], rep["FP"]) == (confusion_at(saved, yva, t)["TP"],
+                                                                             confusion_at(saved, yva, t)["FP"])),
+                           "alerts_expected": int((saved >= t).sum()),
+                           "alerts_reproduced": int((s >= t).sum()) if same_rows else None}
+    verification = {
+        "row_order_matches": same_rows,
+        "scores_bitwise_equal": same_scores,
+        "max_abs_diff": float(np.max(np.abs(s - saved))) if same_rows else None,
+        "alerts_reproduced": decisions["primary"]["alerts_reproduced"], "alerts_expected": thr["alerts"],
+        "decisions": decisions,
+        "grid_bound_to_config_sha256": cfg_sha, "grid_bound_to_table_sha256": cfg["table"]["sha256"],
+    }
+    failed = [k for k, ok in (("row order", same_rows), ("scores (bit for bit)", same_scores),
+                              ("primary decisions", decisions["primary"]["reproduced"]),
+                              ("F1-secondary decisions", decisions["f1_secondary"]["reproduced"])) if not ok]
+    if failed:
+        raise SelectionError(f"reloading {best['config_id']} does not reproduce the saved {', '.join(failed)}; "
+                             f"nothing written ({verification})")
 
     # Logistic baseline: saved numbers + exact float32 scores from its saved pipeline
     lr_res = json.loads((Path(logreg_dir) / "results.json").read_text())
@@ -227,7 +326,7 @@ def select(cfg_path: str, grid_dir: str, logreg_dir: str, logreg_model: str, out
         "versions": {"python": platform.python_version(), "sklearn": sklearn.__version__},
         "test_rows_scored": 0,
     }
-    Path(out_json).write_text(json.dumps(res, indent=2, default=str) + "\n")
+    write_json_atomic(out_json, res)
     log(f"selection written to {out_json}")
     return res
 

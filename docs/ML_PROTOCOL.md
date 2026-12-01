@@ -306,8 +306,9 @@ any change must be logged as a further revision, with its reason.
        metadata (table hash, selected configuration, parameters, feature order, score
        dtypes), and re-scores validation, requiring exact reproduction of the scores, row
        order and alert counts at all four thresholds. Any divergence stops the process before test.
-     * `fni final-score` runs **once**. An exclusive marker refuses any second run, including
-       after a partial run. Artifacts are re-hashed first. Only test rows are kept (the tail is
+     * `fni final-score` runs **once**. An exclusive marker refuses any second run into the same output folder,
+       including after a partial run. (Clarification 2026-12-01: the marker protects one output folder; it does not
+       stop a deliberate re-run into another folder. The one-time use of the test is a protocol commitment.) Artifacts are re-hashed first. Only test rows are kept (the tail is
        dropped while reading). The SHA-256 of the bytes read is checked before scoring. Scoring
        uses `decision_function` only, with no fit or refit, and the test set is not subsampled.
      * Reported: AP (reference, logistic, HGB) and, at both frozen operating points, precision,

@@ -11,12 +11,18 @@ Two steps:
 
 ``score_test``  (once)
     Re-hashes every artifact against the manifest. Creates an exclusive marker
-    ``TEST_SCORING.marker.json`` (O_EXCL), so any second run is refused, including after a
-    partial run. Then reads only the test rows (tail dropped inside each chunk), checks the
+    ``TEST_SCORING.marker.json`` (O_EXCL) in the OUTPUT folder, so a second run into the same
+    folder is refused, including after a partial run. Scope: the marker protects one output folder.
+    It does not stop a deliberate repetition with another ``--out`` folder or after the folder is
+    deleted; keeping the test one-time beyond that is a matter of protocol, not of this code. Then reads only the test rows (tail dropped inside each chunk), checks the
     SHA-256 of the bytes actually read BEFORE scoring, scores with ``decision_function`` only,
     applies the frozen thresholds (``>=``, LR in float32, HGB in float64), and saves exact
     binary arrays with hashes. Results are published atomically. On failure, the marker
     records the stage reached and the error.
+
+Both steps refuse, before creating anything, outputs that alias an input (``safety`` guard).
+``freeze`` also binds the HGB metrics, configuration, table and saved pipeline to each other and
+compares every fixed parameter of the frozen configuration with the pipeline's effective parameters.
 """
 
 from __future__ import annotations
@@ -36,8 +42,12 @@ import sklearn
 
 from .baseline import INPUT_DTYPES, SEED, confusion_at, read_partitions
 from .modeling import FEATURES, TARGET
+from .safety import OutputCollisionError, assert_no_collision, assert_no_input_inside, tmp_json
 
 MARKER = "TEST_SCORING.marker.json"
+# every array final-score writes (staging folder first, then renamed to test_scores/)
+TEST_ARRAYS = ("source_line", "label", "score_logreg", "score_hgb", "decision_logreg_primary",
+               "decision_logreg_f1_secondary", "decision_hgb_primary", "decision_hgb_f1_secondary")
 OPERATOR = ">="
 
 
@@ -66,9 +76,20 @@ def sha256_file(p) -> str:
 
 
 def _write_json_atomic(path: Path, obj) -> None:
-    tmp = path.with_name(f".{path.name}.tmp")
-    tmp.write_text(json.dumps(obj, indent=2, default=str) + "\n")
-    os.replace(tmp, path)
+    from .safety import write_json_atomic
+    write_json_atomic(path, obj)
+
+
+def _write_text_atomic(path: Path, text: str) -> None:
+    from .safety import write_text_atomic
+    write_text_atomic(path, text)
+
+
+def _save_new_npy(path: Path, arr) -> None:
+    """np.save into a file that must not exist yet (O_EXCL): never writes through an existing name."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    with os.fdopen(fd, "wb") as fh:
+        np.save(fh, arr)
 
 
 def _threshold(hex_value: str, dtype: str):
@@ -122,6 +143,8 @@ def freeze(spec: dict, out_dir: str | Path) -> dict:
     import joblib
 
     out = Path(out_dir)
+    planned = [out / n for n in ("freeze_manifest.json", "freeze_manifest.json.sha256", "freeze_failed.json")]
+    assert_no_collision([spec["table"], *_files(spec).values()], planned + [tmp_json(p) for p in planned])
     out.mkdir(parents=True, exist_ok=True)
     checks: list[dict] = []
 
@@ -172,6 +195,26 @@ def freeze(spec: dict, out_dir: str | Path) -> dict:
     check("hgb primary threshold == frozen hex",
           hg_res["operating_point_validation"]["threshold_hex"] == he["primary_hex"])
     check("hgb score dtype", hg_res["score_dtype"] == he["score_dtype"])
+    # --- HGB binding: metrics <-> configuration <-> table <-> selected artifacts
+    check("hgb metrics fitted with this configuration (sha)", hg_met.get("config_sha256") == hashes["hgb.config"],
+          hg_met.get("config_sha256"))
+    check("hgb metrics fitted on this table (sha)",
+          hg_met.get("table_read", {}).get("table_sha256_as_read") == table_sha)
+    check("hgb metrics describe the selected configuration",
+          (hg_met.get("config_id"), hg_met.get("learning_rate"), hg_met.get("max_iter"))
+          == (he["config_id"], he["learning_rate"], he["max_iter"]))
+    fixed = {**hg_cfg["fixed_params"], "learning_rate": he["learning_rate"], "max_iter": he["max_iter"]}
+    norm = lambda v: json.loads(json.dumps(v, default=str))  # noqa: E731  (metrics.json storage form)
+    rec_bad = {k: [norm(v), norm(hg_met.get("params", {}).get(k))] for k, v in fixed.items()
+               if norm(hg_met.get("params", {}).get(k)) != norm(v)}
+    check("hgb recorded parameters == frozen configuration (all fixed_params)", not rec_bad, rec_bad)
+    check("hgb selected scores/source lines == selected artifacts",
+          Path(hg_res["artifacts"]["scores"]).resolve() == Path(spec["hgb"]["validation_scores"]).resolve()
+          and Path(hg_res["artifacts"]["source_lines"]).resolve()
+          == Path(spec["hgb"]["validation_source_line"]).resolve())
+    hv = hg_res.get("verification", {})
+    check("hgb selection verification passed", hv.get("row_order_matches") is True
+          and hv.get("scores_bitwise_equal") is True, hv)
 
     lr_pipe = joblib.load(spec["logreg"]["pipeline"])
     hg_pipe = joblib.load(spec["hgb"]["pipeline"])
@@ -182,6 +225,9 @@ def freeze(spec: dict, out_dir: str | Path) -> dict:
           and hg_clf.n_iter_ == he["max_iter"] and hg_clf.class_weight == "balanced"
           and hg_clf.early_stopping is False,
           {"lr": hg_clf.learning_rate, "max_iter": hg_clf.max_iter, "n_iter_": hg_clf.n_iter_})
+    eff_bad = {k: [norm(v), norm(hg_clf.get_params().get(k))] for k, v in fixed.items()
+               if norm(hg_clf.get_params().get(k)) != norm(v)}
+    check("hgb pipeline effective parameters == frozen configuration (all fixed_params)", not eff_bad, eff_bad)
     for name, p in (("logistic", lr_pipe), ("hgb", hg_pipe)):
         check(f"{name} pipeline input features == FEATURES (same order)",
               list(p.feature_names_in_) == list(FEATURES), list(p.feature_names_in_))
@@ -256,7 +302,8 @@ def freeze(spec: dict, out_dir: str | Path) -> dict:
         "seconds": round(time.perf_counter() - t0, 1),
     }
     _write_json_atomic(out / "freeze_manifest.json", manifest)
-    (out / "freeze_manifest.json.sha256").write_text(f"{sha256_file(out / 'freeze_manifest.json')}  freeze_manifest.json\n")
+    _write_text_atomic(out / "freeze_manifest.json.sha256",
+                       f"{sha256_file(out / 'freeze_manifest.json')}  freeze_manifest.json\n")
     log(f"freeze: {len(checks)} checks passed; manifest written")
     return manifest
 
@@ -297,7 +344,24 @@ def score_test(manifest_path: str | Path, out_dir: str | Path, n_boot: int = 100
         h = sha256_file(p)
         if h != man["artifact_sha256"][k]:
             raise FreezeError(f"artifact changed since freeze: {k} ({p})")
-    # 2) exclusive marker: a second evaluation is refused, even after a partial run
+    # 2) outputs must not alias any input (checked before anything is created)
+    inputs = [manifest_path, man["table"]["path"], *man["artifact_paths"].values()]
+    stage_dir, final_dir = out / ".test_scores.partial", out / "test_scores"
+    planned = [out / MARKER, tmp_json(out / MARKER), out / "test_results.json", tmp_json(out / "test_results.json"),
+               stage_dir, final_dir] + [d / f"{n}.npy" for d in (stage_dir, final_dir) for n in TEST_ARRAYS]
+    assert_no_collision(inputs, planned)
+    assert_no_input_inside(inputs, [stage_dir, final_dir])
+    if (out / MARKER).exists():  # a started or finished evaluation in this folder: refuse as a repetition
+        raise RepeatError(f"test evaluation already started: {out / MARKER} exists "
+                          f"({(out / MARKER).read_text().strip()[:300]}). Not re-running.")
+    # Pre-existing staging or result folders are never reused or deleted automatically: files already in
+    # them (for example a symlink or hard link to an input) could otherwise be written through.
+    for d in (stage_dir, final_dir):
+        if d.exists() or d.is_symlink():
+            raise OutputCollisionError(
+                f"{d} already exists. final-score writes its arrays only into a folder it creates itself; "
+                "inspect that folder and move it away before scoring. Nothing was created or scored.")
+    # 3) exclusive marker: a second evaluation INTO THIS FOLDER is refused, even after a partial run
     out.mkdir(parents=True, exist_ok=True)
     marker = out / MARKER
     try:
@@ -340,12 +404,13 @@ def score_test(manifest_path: str | Path, out_dir: str | Path, n_boot: int = 100
                for m, s in (("logreg", s_lr), ("hgb", s_hg)) for k in ("primary_hex", "f1_secondary_hex")}
 
         mark(stage="saving_arrays")
-        tmp.mkdir(exist_ok=True)
+        tmp.mkdir()  # exclusive: fails if anything appeared at this path since the check above
         arrays = {"source_line": lines, "label": y, "score_logreg": s_lr, "score_hgb": s_hg,
                   **{f"decision_{k}": v for k, v in dec.items()}}
+        assert tuple(arrays) == TEST_ARRAYS  # the protected list is exactly what is written
         array_info = {}
         for name, arr in arrays.items():
-            np.save(tmp / f"{name}.npy", arr)
+            _save_new_npy(tmp / f"{name}.npy", arr)
             array_info[name] = {"dtype": str(arr.dtype), "len": int(len(arr)),
                                 "sha256": sha256_file(tmp / f"{name}.npy")}
         mark(stage="metrics")

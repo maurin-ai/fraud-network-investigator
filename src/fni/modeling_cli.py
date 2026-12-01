@@ -58,7 +58,9 @@ def features_command(sorted_csv: str, profile_dir: str, out_csv: str, fractions,
     if prof["source_sha256"] != sort_manifest["derived_from"]["sha256"]:
         raise ValueError("profile and sorted file come from different source files (SHA-256 mismatch)")
     manifest_p = out.with_suffix(".manifest.json")
-    assert_no_collision([sp, linemap], [out, manifest_p])
+    prof_dir = Path(profile_dir)
+    inputs = [sp, linemap, sp.with_suffix(".sort.json"), prof_dir / "profile.json", prof_dir / "per_minute.csv"]
+    assert_no_collision(inputs, [out, manifest_p, manifest_p.with_name(f".{manifest_p.name}.tmp")])
     with open(Path(profile_dir) / "per_minute.csv", newline="") as fh:
         r = csv.reader(fh)
         next(r)

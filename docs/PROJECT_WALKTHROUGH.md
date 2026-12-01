@@ -22,7 +22,7 @@ Usaremos como exemplo a transação da linha **1928514** do `HI-Small_Trans.csv`
 | 5. Partição | Os minutos inteiros são divididos em ordem cronológica: treino 60 %, validação 20 %, teste 20 %. O dia 1/9 é *burn-in* (só histórico), e a cauda depois de 10/9 é excluída. A transação 1928514 (09/09 06:01) caiu no **teste**. | `build_features(bounds=...)` |
 | 6. Score | Cada modelo é um pipeline (pré-processamento + classificador) que devolve um score `decision_function`: HGB 13,97 e logística 6,29 para essa transação. | `baseline.py`, `hgb.py` |
 | 7. Decisão | Cada score é comparado com um limiar **congelado na validação**, guardado em hexadecimal para não haver arredondamento: alerta se `score >= limiar`. Há duas regras por modelo: a primária (orçamento de 0,5 %) e a secundária (máximo F1). | `final_eval.apply_threshold` |
-| 8. Avaliação | O teste foi pontuado **uma única vez**. Um marcador impede uma segunda execução, e um manifesto com SHA-256 amarra tabela, modelos e limiares. | `fni final-freeze`, `fni final-score` |
+| 8. Avaliação | O teste foi pontuado **uma única vez**. Um marcador na pasta de saída impede uma segunda execução **nessa pasta**; ele não impede uma repetição deliberada em outra pasta, então manter o teste único é um compromisso do protocolo. Um manifesto com SHA-256 amarra tabela, modelos e limiares. | `fni final-freeze`, `fni final-score` |
 | 9. Investigação | O índice SQLite junta transação, scores, decisões e features pelo `source_line`. No explorador, a transação aparece em *Alerts* e, em *Case details*, com o contexto anterior. | `src/fni/explorer/` |
 
 ---
@@ -141,9 +141,10 @@ cuidado. Isso **não** foi implementado.
     em float arredondadas para 2 casas, só para exibição.
 
   Em todos esses componentes, **moedas diferentes nunca são somadas entre si**.
-* **Nada sobrescreve entradas.** Todo comando confere as saídas contra as entradas antes de escrever, cobrindo
-  symlinks, hard links e maiúsculas e minúsculas. A publicação é atômica: tudo vai para um arquivo temporário
-  e é renomeado no fim.
+* **Saídas não sobrescrevem entradas.** Os comandos que leem arquivos conferem as saídas planejadas, inclusive
+  temporários, contra as entradas antes de escrever, cobrindo caminhos relativos, symlinks, hard links e
+  maiúsculas e minúsculas. Os JSONs são publicados de forma atômica (temporário + renomeação), e os artefatos de
+  cada ajuste do HGB são publicados juntos, só depois de completos.
 * **Rastreabilidade por hash.** Os manifestos guardam o SHA-256 dos bytes efetivamente lidos. O índice do
   explorador só é publicado se a tabela, o congelamento, os resultados e o marcador baterem entre si.
 * **Rótulos bloqueados no banco.** Um *authorizer* do SQLite nega a leitura da tabela `labels`, a menos que a

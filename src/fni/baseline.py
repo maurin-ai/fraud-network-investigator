@@ -181,6 +181,13 @@ def run_baseline(table: str, manifest: str, out_dir: str, model_dir: str,
     import joblib
     from threadpoolctl import threadpool_info
 
+    from .safety import assert_no_collision, tmp_json
+
+    out_p, mdir_p = Path(out_dir), Path(model_dir)
+    planned = [out_p / "results.json", out_p / "verification.json", mdir_p / "pipeline.joblib",
+               mdir_p / "validation_scores.csv"]
+    # before anything is read, created or removed: no output may alias the table or its manifest
+    assert_no_collision([table, manifest], planned + [tmp_json(p) for p in planned])
     t_start = time.perf_counter()
     man = json.loads(Path(manifest).read_text())
     frames, read_info = load_train_validation(table, man["output"]["sha256"])
@@ -287,7 +294,8 @@ def run_baseline(table: str, manifest: str, out_dir: str, model_dir: str,
         "test_rows_kept_in_memory": 0,
         "test_rows_scored": 0,
     }
-    (out / "results.json").write_text(json.dumps(report, indent=2, default=str) + "\n")
+    from .safety import write_json_atomic
+    write_json_atomic(out / "results.json", report)
     report["verification"] = verify_baseline(out, mdir, val)
     return report
 

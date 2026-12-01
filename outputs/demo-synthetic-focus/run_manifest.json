@@ -5,7 +5,7 @@
     "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
     "source_bytes": 31575,
     "rows_limit": null,
-    "generated_at": "2026-11-29T00:31:14+00:00",
+    "generated_at": "2026-12-01T16:36:25+00:00",
     "tool": "fni 0.1.1"
   },
   "parameters": {
@@ -146,12 +146,12 @@
     }
   ],
   "timings_seconds": {
-    "ingest_s": 0.0033,
-    "analyze_s": 0.0033,
+    "ingest_s": 0.0045,
+    "analyze_s": 0.0006,
     "graph_build_s": 0.0009,
-    "visualize_s": 0.1076
+    "visualize_s": 0.1061
   },
-  "peak_rss_mib": 118.2,
+  "peak_rss_mib": 123.8,
   "measurement_method": "time.perf_counter per stage; peak RSS via resource.getrusage(RUSAGE_SELF).ru_maxrss (whole process, includes interpreter and imports)",
   "environment": {
     "python": "3.14.0",

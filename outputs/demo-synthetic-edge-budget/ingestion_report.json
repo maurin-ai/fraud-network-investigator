@@ -5,7 +5,7 @@
     "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
     "source_bytes": 31575,
     "rows_limit": null,
-    "generated_at": "2026-11-29T00:31:14+00:00",
+    "generated_at": "2026-12-01T16:36:25+00:00",
     "tool": "fni 0.1.1"
   },
   "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",

@@ -18,6 +18,7 @@ import plotly.io as pio
 from plotly.offline import get_plotlyjs
 
 from .graph import counterparties
+from .notices import notices_html
 
 EDGE_STYLE = {
     1: ("Transfer labeled 1 in dataset", "#c2410c"),
@@ -172,6 +173,8 @@ th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-
 .empty{background:var(--warn);border:1px solid var(--warnline);border-radius:6px;padding:14px}
 select{font-size:14px;padding:4px;max-width:100%}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:800px){.cols{grid-template-columns:1fr}}
+.notices{border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12.5px}
+.notices pre{white-space:pre-wrap;font-size:11.5px;max-height:480px;overflow:auto}
 """
 
 
@@ -212,7 +215,9 @@ def render_report(summary: dict, ingest_report: dict, provenance: dict,
                 'report below for the reasons.</p>']
     rej_reasons = [{"reason": k, "rows": v} for k, v in ingest_report["rejection_reasons"].items()]
     warn_rows = [{"warning": k, "rows": v} for k, v in ingest_report["warnings"].items()]
-    plotly_js = f"<script>{get_plotlyjs()}</script>"  # inline: the page works offline
+    js = get_plotlyjs()
+    notices = notices_html(js)  # refuses if the bundle is not the version the notices cover
+    plotly_js = f"<script>{js}</script>"  # inline: the page works offline
     prov_json = json.dumps(provenance).replace("</", "<\\/")
 
     return f"""<!doctype html>
@@ -263,5 +268,10 @@ function showView(i){{document.querySelectorAll('.netview').forEach(function(el)
 var el=document.getElementById('view'+i);el.style.display='block';
 var g=document.getElementById('net'+i);if(window.Plotly&&g){{Plotly.Plots.resize(g)}}}}
 </script>
+<h2>Third-party software</h2>
+<p class="muted">This page embeds the plotly.js library so that it works offline. plotly.js and the components
+bundled with it keep their own licenses; their notices are reproduced below and in
+<code>THIRD_PARTY_NOTICES.md</code> of the project.</p>
+{notices}
 <script type="application/json" id="fni-provenance">{prov_json}</script>
 </main></body></html>"""

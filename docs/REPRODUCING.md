@@ -52,8 +52,9 @@ This path does **not** train models, does not use IBM data, and does not start t
 | Benchmark summary is aggregate and path-free (`test_benchmark_summary`) | No | Run |
 | **Optional integrations:** `test_config_fixture_is_identical_to_frozen_config` (configs copy == frozen config) and `test_summary_equals_a_fresh_build_from_the_frozen_sources` | Yes: the frozen `outputs/ibm-hi-small/` JSON files | Skipped |
 
-With every IBM artifact present, the suite runs **215 passed**; in a clean checkout, **210 passed, 5 skipped**
-(checked on 2026-12-01).
+With every IBM artifact present, the suite ran **215 passed** before the pre-publication fixes; in a clean checkout,
+**210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
+without the IBM artifacts. The Linux CI has not been re-run since. The full suite with IBM artifacts has not been re-run on this copy.
 
 The modeling and final-evaluation tests consume what the real commands write: the logistic baseline's
 `verification.json` is produced by `run_baseline` itself (it is no longer written by a test fixture), and the HGB
@@ -64,7 +65,8 @@ tests read the versioned `configs/hgb_hi_small_v1.json`.
 The repository includes `.github/workflows/tests.yml`. On Ubuntu 26.04 with Python 3.14.10,
 the portable suite passed with **208 passed, 7 skipped**, and the synthetic demo completed.
 The additional two skips (compared with a clean macOS checkout) are explicitly limited to
-case-insensitive filesystems. CI uses no IBM files and does not run the full benchmark.
+case-insensitive filesystems. CI uses no IBM files and does not run the full benchmark. This CI result predates
+the pre-publication fixes, which add one more case-insensitive-only test; CI has not been re-run since.
 
 ## B. Full path with IBM HI-Small
 
@@ -102,7 +104,7 @@ cp configs/hgb_hi_small_v1.json outputs/ibm-hi-small/hgb/config.json   # version
 # 6. Freeze the candidates (hash every artifact, check verification.json, reproduce validation)  9 s
 .venv/bin/python -m fni final-freeze
 
-# 7. Score the TEST partition ONCE (a marker refuses any second run)    262 s, 1.9 GiB
+# 7. Score the TEST partition once (a marker refuses a 2nd run INTO THE SAME --out folder)  262 s, 1.9 GiB
 .venv/bin/python -m fni final-score
 
 # 8. Explorer index (refuses incoherent manifests), then the explorer   49 s, 657 MiB; 1.8 GB file
