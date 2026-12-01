@@ -267,7 +267,10 @@ Before the pre-publication fixes, CI on Ubuntu 26.04 / Python 3.14.10 reported *
 skips need the optional IBM artifacts; two need a case-insensitive filesystem), and the clean macOS checkout
 **210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS
 without the IBM artifacts, **258 passed, 5 skipped**. With the explorer demo (2026-12-01):
-**289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. The previous
+**289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. The
+[explorer-demo CI run for commit `aaad2a6`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46761061250)
+verified **281 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10 and built both the synthetic HTML report
+and the self-contained explorer demo successfully. The earlier
 [Linux CI run for commit `682aea1`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154)
 verified **255 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10, and generated the synthetic demo successfully.
 Five skips require the optional IBM artifacts; three require a case-insensitive filesystem.

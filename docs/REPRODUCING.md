@@ -55,7 +55,7 @@ This path does **not** train models, does not use IBM data, and does not start t
 With every IBM artifact present, the suite ran **215 passed** before the pre-publication fixes; in a clean checkout,
 **210 passed, 5 skipped**. With the explorer demo: **289 tests collected**, **284 passed, 5 skipped** on macOS
 without the IBM artifacts. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
-without the IBM artifacts. Linux CI after the fixes verified **255 passed, 8 skipped** (see below).
+without the IBM artifacts. The explorer-demo Linux CI verified **281 passed, 8 skipped** (see below).
 The full suite with IBM artifacts has not been re-run on this copy.
 
 The modeling and final-evaluation tests consume what the real commands write: the logistic baseline's
@@ -68,8 +68,11 @@ The repository includes `.github/workflows/tests.yml`. Before the pre-publicatio
 Python 3.14.10 reported **208 passed, 7 skipped**, and the synthetic demo completed.
 After the fixes, the [run for commit `682aea1`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154)
 on 2026-12-01 verified **255 passed, 8 skipped**, and generated the synthetic demo successfully on the same
-OS/Python series. Five skips require optional IBM artifacts; three are explicitly limited to case-insensitive
-filesystems. CI uses no IBM files and does not run the full benchmark.
+OS/Python series. With the explorer demo, the
+[run for commit `aaad2a6`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46761061250)
+verified **281 passed, 8 skipped** on 2026-12-01 and built both the synthetic HTML report and the self-contained
+explorer demo (`explorer-demo --build-only`). Five skips require optional IBM artifacts; three are explicitly
+limited to case-insensitive filesystems. CI uses no IBM files and does not run the full benchmark.
 
 ## B. Full path with IBM HI-Small
 
