@@ -54,7 +54,8 @@ This path does **not** train models, does not use IBM data, and does not start t
 
 With every IBM artifact present, the suite ran **215 passed** before the pre-publication fixes; in a clean checkout,
 **210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
-without the IBM artifacts. The Linux CI has not been re-run since. The full suite with IBM artifacts has not been re-run on this copy.
+without the IBM artifacts. Linux CI after the fixes verified **255 passed, 8 skipped** (see below).
+The full suite with IBM artifacts has not been re-run on this copy.
 
 The modeling and final-evaluation tests consume what the real commands write: the logistic baseline's
 `verification.json` is produced by `run_baseline` itself (it is no longer written by a test fixture), and the HGB
@@ -62,11 +63,12 @@ tests read the versioned `configs/hgb_hi_small_v1.json`.
 
 ### GitHub Actions on Linux
 
-The repository includes `.github/workflows/tests.yml`. On Ubuntu 26.04 with Python 3.14.10,
-the portable suite passed with **208 passed, 7 skipped**, and the synthetic demo completed.
-The additional two skips (compared with a clean macOS checkout) are explicitly limited to
-case-insensitive filesystems. CI uses no IBM files and does not run the full benchmark. This CI result predates
-the pre-publication fixes, which add one more case-insensitive-only test; CI has not been re-run since.
+The repository includes `.github/workflows/tests.yml`. Before the pre-publication fixes, Ubuntu 26.04 /
+Python 3.14.10 reported **208 passed, 7 skipped**, and the synthetic demo completed.
+After the fixes, the [run for commit `682aea1`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154)
+on 2026-12-01 verified **255 passed, 8 skipped**, and generated the synthetic demo successfully on the same
+OS/Python series. Five skips require optional IBM artifacts; three are explicitly limited to case-insensitive
+filesystems. CI uses no IBM files and does not run the full benchmark.
 
 ## B. Full path with IBM HI-Small
 

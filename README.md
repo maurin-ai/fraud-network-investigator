@@ -248,9 +248,11 @@ It does not download the IBM dataset or reproduce the full ML benchmark.
 
 Before the pre-publication fixes, CI on Ubuntu 26.04 / Python 3.14.10 reported **208 passed, 7 skipped** (five
 skips need the optional IBM artifacts; two need a case-insensitive filesystem), and the clean macOS checkout
-**210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS without the IBM
-artifacts, **258 passed, 5 skipped**. The Linux CI run has **not** been repeated yet; one more test is limited
-to case-insensitive filesystems, so 8 skips are expected there.
+**210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS
+without the IBM artifacts, **258 passed, 5 skipped**. The
+[Linux CI run for commit `682aea1`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154)
+verified **255 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10, and generated the synthetic demo successfully.
+Five skips require the optional IBM artifacts; three require a case-insensitive filesystem.
 
 ## Development note
 

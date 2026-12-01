@@ -34,7 +34,7 @@ Python · Machine Learning · Feature Engineering · Data Engineering · scikit-
 | Alert rate 0.64 % / 1.04 % on test | `reports/benchmark-v1/summary.json` → `test.operating_points.*.alert_rate` |
 | Labels blocked unless revealed | `src/fni/explorer/api.py` (`connect`, SQLite authorizer); `tests/test_explorer.py` |
 | Reload check before freezing | `src/fni/baseline.py` `verify_baseline`; `tests/test_baseline.py`, `tests/test_final_eval.py` |
-| 263 tests collected; 258 pass and 5 skip on macOS without the IBM artifacts (Linux CI not yet re-run after the 2026-12-01 fixes) | `pytest -q` with and without the data (`docs/REPRODUCING.md`) |
+| 263 tests collected; macOS without IBM artifacts: 258 pass, 5 skip; Linux CI: 255 pass, 8 skip | `docs/REPRODUCING.md`; [verified CI run after the fixes](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46720439154) |
 
 ## Wording to avoid
 
