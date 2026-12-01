@@ -1,0 +1,103 @@
+{
+  "dataset": "FNI synthetic v1 (NOT IBM data)",
+  "version": "fni-synthetic-v1",
+  "seed": 20260901,
+  "generator": "fni.synthetic.generate",
+  "params": {
+    "n_background": 300,
+    "n_accounts": 150
+  },
+  "warning": "Invented data for software testing. Not IBM data, not real people, not real exchange rates. Labels are designed ground truth, not predictions.",
+  "patterns": {
+    "BENIGN-REPEATED-RENT": [
+      12,
+      194,
+      351
+    ],
+    "BENIGN-MERCHANT-FANIN": [
+      30,
+      37,
+      102,
+      121,
+      140,
+      141,
+      145,
+      188,
+      223,
+      352
+    ],
+    "CYCLE": [
+      98,
+      110,
+      119,
+      123
+    ],
+    "FAN-IN": [
+      166,
+      168,
+      169,
+      171,
+      172,
+      173,
+      174
+    ],
+    "FAN-OUT": [
+      192,
+      195,
+      196,
+      198,
+      200,
+      201
+    ],
+    "SCATTER-GATHER": [
+      246,
+      247,
+      248,
+      249,
+      269,
+      271,
+      272,
+      274
+    ],
+    "BENIGN-PAYROLL-FANOUT": [
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348
+    ]
+  },
+  "invalid_rows": [
+    {
+      "line_no": 53,
+      "why": "bad timestamp"
+    },
+    {
+      "line_no": 105,
+      "why": "negative amount"
+    },
+    {
+      "line_no": 157,
+      "why": "non-numeric amount"
+    },
+    {
+      "line_no": 209,
+      "why": "missing receiver account"
+    },
+    {
+      "line_no": 261,
+      "why": "invalid label"
+    },
+    {
+      "line_no": 313,
+      "why": "wrong column count"
+    }
+  ],
+  "exact_duplicate": {
+    "original_line": 52,
+    "duplicate_line": 54
+  }
+}

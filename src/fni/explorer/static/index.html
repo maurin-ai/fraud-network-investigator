@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraud Network Investigator</title>
+<script src="/static/plotly.js"></script>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--fg:#111827;--muted:#4b5563;--line:#e3e6ea;--accent:#1d4ed8;--warn:#b45309;--warnbg:#fff7ed;--chip:#eef2ff;--alert:#d9480f;--alertbg:#fff1ea;--sec:#0f766e;--secbg:#e6f6f4;--onaccent:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--panel:#171a21;--fg:#e5e7eb;--muted:#9aa3af;--line:#2a2f3a;--accent:#7aa2ff;--warn:#f5b056;--warnbg:#2a2113;--chip:#1e2438;--alert:#ff8a5c;--alertbg:#2b1a12;--sec:#5ad1c0;--secbg:#11261f;--onaccent:#0b1020}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650}header .sub{color:var(--muted);font-size:12px}
+nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:550}nav a.on{color:var(--fg);background:var(--chip)}
+main{max-width:1440px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:12px}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.muted{color:var(--muted)}.small{font-size:12px}
+.note{background:var(--warnbg);border:1px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px;margin:8px 0}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px}
+.chip.p{background:var(--alertbg);color:var(--alert)}.chip.s{background:var(--secbg);color:var(--sec)}.chip.n{background:var(--chip);color:var(--muted)}
+tr.click{cursor:pointer}tr.click:hover{background:var(--chip)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.controls label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+select,input,button{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+button{cursor:pointer}button.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13px}.kv div:nth-child(odd){color:var(--muted)}
+.pane-title{display:flex;align-items:center;gap:8px}.pane-title .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.big{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.hidden{display:none}code{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Fraud Network Investigator</h1><div class="sub">Explorer v1.1 · IBM AML-Data HI-Small (synthetic) · frozen results, read-only</div></div>
+  <nav><a href="#/overview" id="nav-overview">Overview</a><a href="#/alerts" id="nav-alerts">Alerts</a><a href="#/case" id="nav-case">Case details</a></nav>
+</header>
+<main>
+<section id="v-overview"></section>
+<section id="v-alerts" class="hidden">
+  <div class="card">
+    <div class="controls">
+      <label>Partition<select id="f-partition"><option value="test">test</option><option value="validation">validation</option></select></label>
+      <label>Sort by<select id="f-sort"><option value="score_hgb_desc">HGB score (high → low)</option><option value="score_lr_desc">Logistic score (high → low)</option><option value="time_desc">Time (newest first)</option><option value="time_asc">Time (oldest first)</option></select></label>
+      <label>Frozen decision<select id="f-decision"><option value="">any (all scored)</option><option value="hgb_primary">HGB primary alert</option><option value="hgb_f1">HGB secondary alert</option><option value="lr_primary">Logistic primary alert</option><option value="lr_f1">Logistic secondary alert</option></select></label>
+      <label>Payment currency<select id="f-ccy"><option value="">any</option></select></label>
+      <label>Format<select id="f-fmt"><option value="">any</option></select></label>
+      <label>Account (bank:id)<input id="f-account" placeholder="e.g. 0012:8001A2B3C" size="18"></label>
+      <label>Rows<select id="f-size"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label>
+      <button class="primary" id="f-apply">Apply</button>
+    </div>
+    <div class="note">Scores are ranking scores from class-weighted models (log-odds scale), <b>not probabilities of laundering</b>. Decisions use thresholds frozen on validation. Simulator labels are not shown here and are never used to sort, filter or pick cases.</div>
+    <div id="alerts-meta" class="muted small"></div>
+    <div class="scroll"><table id="alerts-table"></table></div>
+    <div class="controls" style="margin-top:10px"><button id="pg-prev">← Previous</button><span id="pg-info" class="muted small"></span><button id="pg-next">Next →</button></div>
+  </div>
+</section>
+<section id="v-case" class="hidden"></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=x=>x==null?"—":(100*x).toFixed(1)+" %";
+const f3=x=>x==null?"—":Number(x).toFixed(3);
+const sc=x=>x==null?"—":Number(x).toFixed(4);
+const st={partition:"test",sort:"score_hgb_desc",decision:"",pay_ccy:"",fmt:"",account:"",page:1,page_size:50};
+let caseOpts={hops:1,max_edges:60,max_nodes:30,reveal:false}, lastCase=null;
+
+function show(v){for(const k of ["overview","alerts","case"]){$("#v-"+k).classList.toggle("hidden",k!==v);$("#nav-"+k).classList.toggle("on",k===v)}}
+async function getJSON(u){const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function chips(d,prefix){if(!d)return'<span class="chip n">not scored</span>';const out=[];
+  if(d[prefix+"_primary"])out.push('<span class="chip p">primary alert</span>');
+  if(d[prefix+"_f1"])out.push('<span class="chip s">secondary alert</span>');
+  return out.join("")||'<span class="chip n">no alert</span>'}
+
+/* ---------------- Overview ---------------- */
+async function renderOverview(){
+  const o=await getJSON("/api/overview"), m=o.models, op=o.operating_points;
+  const parts=o.split.partitions, order=["train","validation","test","tail"];
+  const opRow=(name,d)=>`<tr><td>${name}</td><td class="num">${d.alerts}</td><td class="num">${pct(d.realized_alert_rate??d.alert_rate)}</td><td class="num">${pct(d.precision)}</td><td class="num">${pct(d.recall)}</td><td class="num">${d.TP} / ${d.FP} / ${d.TN} / ${d.FN}</td><td class="num">${f3(d.fp_per_1000)}</td></tr>`;
+  $("#v-overview").innerHTML=`
+  <div class="card"><h2>Data</h2>
+    <div class="kv"><div>Source</div><div>${esc(o.data.name)} · ${esc(o.data.nature)} · licence ${esc(o.data.license)}</div>
+    <div>Feature table</div><div><code>${esc(o.data.table_sha256)}</code></div></div>
+    <div class="note">${esc(o.data.note)} Nothing here is real customer data.</div></div>
+  <div class="card"><h2>Temporal split (chronological, whole minutes)</h2><div class="scroll"><table>
+    <tr><th>Partition</th><th>First</th><th>Last</th><th class="num">Transactions</th><th class="num">Simulator label = 1</th><th>Use</th></tr>
+    ${order.map(p=>{const d=parts[p];const use={train:"fit (09-01 is burn-in: history only)",validation:"model, C and threshold selection",test:"scored once with frozen models",tail:"excluded (end-of-simulation anomaly)"}[p];
+      return `<tr><td>${p}</td><td>${d.first}</td><td>${d.last}</td><td class="num">${d.rows.toLocaleString()}</td><td class="num">${d.label_1.toLocaleString()}</td><td class="muted">${use}</td></tr>`}).join("")}
+  </table></div></div>
+  <div class="grid g3">
+    <div class="card"><h2>Reference (constant)</h2><div class="big">${f3(m.reference.test_ap)}</div><div class="muted small">test average precision (= positive rate)</div></div>
+    <div class="card"><h2>Logistic regression</h2><div class="big">${f3(m.logistic.test_ap)}</div><div class="muted small">test AP, approx. 95 % CI ${f3(m.logistic.test_ap_ci95[0])}–${f3(m.logistic.test_ap_ci95[1])} · validation ${f3(m.logistic.validation_ap)}<br>${esc(m.logistic.params)}</div></div>
+    <div class="card"><h2>HistGradientBoosting</h2><div class="big">${f3(m.hgb.test_ap)}</div><div class="muted small">test AP, approx. 95 % CI ${f3(m.hgb.test_ap_ci95[0])}–${f3(m.hgb.test_ap_ci95[1])} · validation ${f3(m.hgb.validation_ap)}<br>${esc(m.hgb.params)}</div></div>
+  </div>
+  <div class="card"><h2>Frozen operating points on the test partition</h2>
+    <p><span class="chip p">PRIMARY</span> ${esc(op.primary.definition)}. Thresholds: logistic <code>${op.primary.thresholds.logistic}</code> (float32), HGB <code>${op.primary.thresholds.hgb}</code> (float64).</p>
+    <div class="scroll"><table><tr><th>Model</th><th class="num">Alerts</th><th class="num">Alert rate</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">TP / FP / TN / FN</th><th class="num">FP per 1,000</th></tr>
+    ${opRow("Logistic",op.primary.test.logistic)}${opRow("HGB",op.primary.test.hgb)}</table></div>
+    <p style="margin-top:14px"><span class="chip s">SECONDARY</span> ${esc(op.secondary.definition)}. Thresholds: logistic <code>${op.secondary.thresholds.logistic}</code>, HGB <code>${op.secondary.thresholds.hgb}</code>.</p>
+    <div class="scroll"><table><tr><th>Model</th><th class="num">Alerts</th><th class="num">Alert rate</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">TP / FP / TN / FN</th><th class="num">FP per 1,000</th></tr>
+    ${opRow("Logistic",op.secondary.test.logistic)}${opRow("HGB",op.secondary.test.hgb)}</table></div>
+    <div class="note">The primary thresholds were calibrated to 0.5 % of <i>validation</i> transactions and frozen. On test they alert ${pct(op.primary.test.logistic.realized_alert_rate)} (logistic) and ${pct(op.primary.test.hgb.realized_alert_rate)} (HGB) because the score distribution shifted. Paired difference in test AP (HGB − logistic), approx. 95 % CI: ${f3(m.paired_difference_test.hgb_minus_logistic_ci95[0])} to ${f3(m.paired_difference_test.hgb_minus_logistic_ci95[1])}. ${esc(o.scores_note)}</div>
+  </div>`;
+}
+
+/* ---------------- Alerts ---------------- */
+async function loadFacets(){const f=await getJSON("/api/facets");
+  for(const c of f.pay_ccy)$("#f-ccy").insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`);
+  for(const c of f.fmt)$("#f-fmt").insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`)}
+async function renderAlerts(){
+  const q=new URLSearchParams({partition:st.partition,sort:st.sort,decision:st.decision,pay_ccy:st.pay_ccy,fmt:st.fmt,account:st.account,page:st.page,page_size:st.page_size});
+  let r; try{r=await getJSON("/api/alerts?"+q)}catch(e){$("#alerts-meta").textContent="Error: "+e.message;return}
+  $("#alerts-meta").textContent=`${r.total.toLocaleString()} transactions match · page ${r.page} of ${Math.max(r.pages,1)} · query ${r.query_ms} ms`;
+  $("#pg-info").textContent=`Page ${r.page} / ${Math.max(r.pages,1)}`;$("#pg-prev").disabled=r.page<=1;$("#pg-next").disabled=r.page>=r.pages;
+  const recv=x=>(x.recv_ccy===x.pay_ccy&&x.amount_received===x.amount_paid)?'<span class="muted">same</span>':`${esc(x.amount_received)} ${esc(x.recv_ccy)}`;
+  $("#alerts-table").innerHTML=`<tr><th>source_line</th><th>Time</th><th>Payer → payee</th><th class="num">Paid</th><th class="num">Received</th><th>Format</th><th>HGB score · decision</th><th>Logistic score · decision</th></tr>`+
+   r.rows.map(x=>`<tr class="click" data-line="${x.source_line}"><td>${x.source_line}</td><td>${esc(x.ts)}</td><td class="small">${esc(x.src)} → ${esc(x.dst)}</td>
+   <td class="num">${esc(x.amount_paid)} ${esc(x.pay_ccy)}</td><td class="num">${recv(x)}</td><td>${esc(x.fmt)}</td>
+   <td><span class="num">${sc(x.score_hgb)}</span> ${chips(x,"hgb")}</td><td><span class="num">${sc(x.score_lr)}</span> ${chips(x,"lr")}</td></tr>`).join("");
+  for(const tr of document.querySelectorAll("#alerts-table tr.click"))tr.onclick=()=>{location.hash="#/case/"+tr.dataset.line};
+}
+$("#f-apply").onclick=()=>{Object.assign(st,{partition:$("#f-partition").value,sort:$("#f-sort").value,decision:$("#f-decision").value,pay_ccy:$("#f-ccy").value,fmt:$("#f-fmt").value,account:$("#f-account").value.trim(),page_size:+$("#f-size").value,page:1});renderAlerts()};
+$("#pg-prev").onclick=()=>{st.page=Math.max(1,st.page-1);renderAlerts()};$("#pg-next").onclick=()=>{st.page++;renderAlerts()};
+
+/* ---------------- Case ---------------- */
+async function renderCase(line){
+  const v=$("#v-case");
+  if(!line){v.innerHTML=`<div class="card">Open a transaction from the <a href="#/alerts">Alerts</a> list.</div>`;return}
+  v.innerHTML=`<div class="card muted">Loading case ${esc(line)}…</div>`;
+  const q=new URLSearchParams({hops:caseOpts.hops,max_edges:caseOpts.max_edges,max_nodes:caseOpts.max_nodes,reveal_labels:caseOpts.reveal?1:0});
+  let c; try{c=await getJSON(`/api/case/${encodeURIComponent(line)}?`+q)}catch(e){v.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`;return}
+  lastCase=c; const t=c.transaction, d=c.model_decision, ctx=c.context, n=ctx.counts;
+  const summ=Object.entries(ctx.summary_of_shown_history).map(([a,s])=>{
+    const rows=[...Object.entries(s.paid_out_by_payment_currency).map(([k,x])=>`<tr><td>${esc(a)}</td><td>paid out</td><td>${esc(k)}</td><td class="num">${x.transfers}</td><td class="num">${x.total.toLocaleString(undefined,{minimumFractionDigits:2})}</td></tr>`),
+                ...Object.entries(s.received_by_receiving_currency).map(([k,x])=>`<tr><td>${esc(a)}</td><td>received</td><td>${esc(k)}</td><td class="num">${x.transfers}</td><td class="num">${x.total.toLocaleString(undefined,{minimumFractionDigits:2})}</td></tr>`)];
+    return rows.join("")}).join("");
+  const lab=c.simulator_label;
+  v.innerHTML=`
+  <div class="card"><div class="pane-title"><h2 style="margin:0">Transaction · source_line ${t.source_line}</h2><span class="tag">${esc(t.partition)} partition</span></div>
+    <div class="kv" style="margin-top:10px"><div>Time (minute)</div><div>${esc(t.ts)} <span class="muted small">(minute index ${t.minute})</span></div>
+    <div>Payer → payee</div><div>${esc(t.src)} → ${esc(t.dst)}${t.src===t.dst?' <span class="chip n">self-transfer</span>':''}</div>
+    <div>Paid</div><div>${esc(t.amount_paid)} ${esc(t.pay_ccy)}</div><div>Received</div><div>${esc(t.amount_received)} ${esc(t.recv_ccy)}</div>
+    <div>Format</div><div>${esc(t.fmt)}</div><div>Traceability</div><div>line ${t.source_line} of <code>HI-Small_Trans.csv</code></div></div></div>
+  <div class="grid g2">
+  <div class="card"><div class="pane-title"><h2 style="margin:0">1 · Model decision</h2><span class="tag">frozen scores</span></div>
+    ${d?`<table style="margin-top:8px"><tr><th>Model</th><th class="num">Score</th><th>Decision at frozen thresholds</th></tr>
+    <tr><td>HistGradientBoosting</td><td class="num">${sc(d.score_hgb)}</td><td>${chips(d,"hgb")}</td></tr>
+    <tr><td>Logistic regression</td><td class="num">${sc(d.score_lr)}</td><td>${chips(d,"lr")}</td></tr></table>`:'<p class="muted">This transaction is not in a scored partition.</p>'}
+    <p class="muted small">Scores are ranking scores (log-odds scale), not probabilities. Primary = 0.5 % validation budget; secondary = F1-max on validation.</p>
+    <details><summary class="small">Model inputs for this transaction (27 features)</summary>
+      <div class="note">These are the values the model received. They are context for investigation, <b>not an explanation</b> of why the score is high or low; no attribution was computed.</div>
+      ${c.features?`<table>${Object.entries(c.features).map(([k,x])=>`<tr><td>${esc(k)}</td><td class="num">${esc(x===""?"(missing)":x)}</td></tr>`).join("")}</table>`:"—"}</details>
+  </div>
+  <div class="card"><div class="pane-title"><h2 style="margin:0">3 · Simulator label</h2><span class="tag">hidden by default</span></div>
+    ${lab.revealed?`<div class="note">${esc(lab.note)}</div><div class="kv"><div>This transaction</div><div><b>${lab.event_label===1?"1 (laundering in the simulation)":"0 (not laundering in the simulation)"}</b></div>
+      <div>Shown context transfers labelled 1</div><div>${lab.context_label_1_count} of ${Object.keys(lab.context_labels).length}</div></div>
+      <button id="hide-label" style="margin-top:8px">Hide label</button>`
+      :`<p class="muted">The simulator's ground-truth label is not shown, so that investigation starts from the model decision and the observed context only.</p><button id="reveal-label">Reveal label (retrospective)</button>`}
+  </div></div>
+  <div class="card"><div class="pane-title"><h2 style="margin:0">2 · Observed context</h2><span class="tag">transfers strictly before ${esc(t.ts)}</span></div>
+    <div class="controls" style="margin-top:8px"><label>Hops<select id="c-hops"><option value="1">1 (payer & payee)</option><option value="2">2 (+ counterparties)</option></select></label>
+      <label title="Limits the earlier transfers only. The highlighted transaction is always drawn in addition.">Earlier transfers (max)<select id="c-edges"><option>30</option><option>60</option><option>120</option><option>200</option></select></label>
+      <label title="Counts every account drawn, including this payer and payee.">Accounts (max, incl. payer &amp; payee)<select id="c-nodes"><option>15</option><option>30</option><option>60</option><option>80</option></select></label><button id="c-apply">Redraw</button></div>
+    <p class="muted small" style="margin:4px 0 0">The transfer limit counts earlier transfers only; this transaction is always drawn on top of it. The account limit includes this payer and payee.</p>
+    <div class="note">Earlier transfers of the payer and payee (minute &lt; this transaction's minute; other transfers in the same minute are excluded), chosen by recency only. Shapes in this graph are context for investigation, not reasons for the model's score.</div>
+    <div class="muted small">Showing this transaction + ${n.history_edges_shown} earlier transfers (limit ${ctx.limits.max_edges}) and ${n.nodes_shown} accounts (limit ${ctx.limits.max_nodes}). Hop-1 history: ${n.hop1_history_total.toLocaleString()} transfers in total, <b>${n.hop1_history_omitted.toLocaleString()} not drawn</b>${n.edges_skipped_by_node_budget?`; ${n.edges_skipped_by_node_budget} skipped by the account budget`:""}${n.hop2.requested?`; hop 2: ${n.hop2.shown} transfers (≤ ${n.hop2.per_account_limit} per account, totals not counted)`:""}. Query ${c.query_ms} ms.</div>
+    <div id="graph"></div>
+    <h2 style="margin-top:12px">Shown history per currency (never summed across currencies)</h2>
+    <div class="scroll"><table><tr><th>Account</th><th>Direction</th><th>Currency</th><th class="num">Transfers</th><th class="num">Total</th></tr>${summ||'<tr><td colspan="5" class="muted">No earlier transfers.</td></tr>'}</table></div>
+    <details style="margin-top:8px"><summary class="small">Transfers drawn (${ctx.edges.length})</summary><div class="scroll"><table><tr><th>source_line</th><th>Role</th><th>Hop</th><th>Time</th><th>Payer → payee</th><th class="num">Paid</th><th class="num">Received</th><th>Format</th>${lab.revealed?"<th>Label (retrospective)</th>":""}</tr>
+    ${ctx.edges.map(e=>`<tr><td>${e.source_line}</td><td>${e.role==="event"?"this transaction":"earlier"}</td><td>${e.hop}</td><td>${esc(e.ts)}</td><td>${esc(e.src)} → ${esc(e.dst)}</td><td class="num">${esc(e.amount_paid)} ${esc(e.pay_ccy)}</td><td class="num">${esc(e.amount_received)} ${esc(e.recv_ccy)}</td><td>${esc(e.fmt)}</td>${lab.revealed?`<td>${e.role==="event"?lab.event_label:lab.context_labels[e.source_line]}</td>`:""}</tr>`).join("")}</table></div></details>
+  </div>`;
+  $("#c-hops").value=caseOpts.hops;$("#c-edges").value=caseOpts.max_edges;$("#c-nodes").value=caseOpts.max_nodes;
+  $("#c-apply").onclick=()=>{caseOpts.hops=+$("#c-hops").value;caseOpts.max_edges=+$("#c-edges").value;caseOpts.max_nodes=+$("#c-nodes").value;renderCase(line)};
+  const rv=$("#reveal-label"); if(rv)rv.onclick=()=>{caseOpts.reveal=true;renderCase(line)};
+  const hd=$("#hide-label"); if(hd)hd.onclick=()=>{caseOpts.reveal=false;renderCase(line)};
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  c.figure.layout.font={color:dark?"#e5e7eb":"#111827"};
+  Plotly.newPlot("graph",c.figure.data,c.figure.layout,{responsive:true,displaylogo:false});
+}
+
+/* ---------------- Router ---------------- */
+let facetsLoaded=false;
+async function route(){
+  const h=location.hash||"#/overview", parts=h.slice(2).split("/");
+  if(parts[0]==="alerts"){show("alerts");if(!facetsLoaded){facetsLoaded=true;await loadFacets()}renderAlerts()}
+  else if(parts[0]==="case"){show("case");if(parts[1]!==String(lastCase?.source_line))caseOpts.reveal=false;renderCase(parts[1])}
+  else{show("overview");renderOverview()}
+}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>

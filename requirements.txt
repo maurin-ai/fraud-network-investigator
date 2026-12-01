@@ -1,0 +1,7 @@
+# Runtime dependencies (pinned; `pip freeze` on Python 3.14.0, macOS arm64)
+# Supported Python: >=3.12 and !=3.14.1 (networkx 3.7 requires >=3.12,!=3.14.1; numpy 2.5.5 requires >=3.12)
+networkx==3.7
+plotly==7.2.0
+narwhals==2.29.0   # plotly dependency
+packaging==26.4    # plotly dependency
+numpy==2.5.5       # required by networkx.spring_layout (and by the ML stage)

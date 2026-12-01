@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/interim/
+models/
+outputs/*
+!outputs/demo-synthetic/
+!outputs/demo-synthetic-focus/
+!outputs/ingest-synthetic/
+!outputs/split-synthetic/
+!outputs/demo-synthetic-edge-budget/
+.DS_Store
+.impeccable/

@@ -1,0 +1,70 @@
+{
+  "method": "Measure processing time and memory at increasing input sizes.\n\nMethod\n------\n* Inputs: synthetic files from ``fni.synthetic.generate`` with\n  ``n_background`` = N and ``n_accounts`` = N // 5 (written to a temp dir).\n* Each size runs in a FRESH Python subprocess, so the peak-memory figure is\n  not polluted by earlier runs.\n* Inside the subprocess, each stage is timed with ``time.perf_counter``:\n  ingest (parse + validate), analyze (summary), graph (MultiDiGraph build),\n  views (ego networks + Plotly layout + HTML, bounded by max_nodes=30).\n* Memory: ``resource.getrusage(RUSAGE_SELF).ru_maxrss`` = peak resident set\n  size of the whole process (interpreter + imports + data). A baseline after\n  imports is also reported, so the data-dependent part is peak - baseline.",
+  "environment": {
+    "python": "3.14.0",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
+  "results": [
+    {
+      "baseline_rss_mib": 43.0,
+      "peak_rss_mib": 119.3,
+      "total_s": 0.112,
+      "timings": {
+        "ingest_s": 0.0079,
+        "analyze_s": 0.0014,
+        "graph_build_s": 0.0024,
+        "visualize_s": 0.0939
+      },
+      "nodes": 228,
+      "edges": 1058,
+      "n_background": 1000,
+      "file_mib": 0.09
+    },
+    {
+      "baseline_rss_mib": 41.8,
+      "peak_rss_mib": 135.0,
+      "total_s": 0.206,
+      "timings": {
+        "ingest_s": 0.0564,
+        "analyze_s": 0.014,
+        "graph_build_s": 0.024,
+        "visualize_s": 0.1001
+      },
+      "nodes": 2028,
+      "edges": 10058,
+      "n_background": 10000,
+      "file_mib": 0.83
+    },
+    {
+      "baseline_rss_mib": 41.9,
+      "peak_rss_mib": 309.2,
+      "total_s": 1.367,
+      "timings": {
+        "ingest_s": 0.5734,
+        "analyze_s": 0.2233,
+        "graph_build_s": 0.3161,
+        "visualize_s": 0.1766
+      },
+      "nodes": 20027,
+      "edges": 100058,
+      "n_background": 100000,
+      "file_mib": 8.24
+    },
+    {
+      "baseline_rss_mib": 41.9,
+      "peak_rss_mib": 688.7,
+      "total_s": 4.31,
+      "timings": {
+        "ingest_s": 1.7796,
+        "analyze_s": 0.8781,
+        "graph_build_s": 1.2095,
+        "visualize_s": 0.2115
+      },
+      "nodes": 60024,
+      "edges": 300058,
+      "n_background": 300000,
+      "file_mib": 24.7
+    }
+  ]
+}

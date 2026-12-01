@@ -1,0 +1,167 @@
+{
+  "provenance": {
+    "dataset": "FNI synthetic v1 (NOT IBM data)",
+    "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",
+    "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
+    "source_bytes": 31575,
+    "rows_limit": null,
+    "generated_at": "2026-11-29T00:31:14+00:00",
+    "tool": "fni 0.1.1"
+  },
+  "parameters": {
+    "hops": "auto (label-group views 2, others 1)",
+    "max_nodes": 30,
+    "max_edges": 60,
+    "direction": "both",
+    "focus": [
+      "904:FEE6F2606",
+      "900:F00SHARED",
+      "903:F00SHARED"
+    ]
+  },
+  "graph": {
+    "nodes": 176,
+    "edges": 358,
+    "type": "networkx.MultiDiGraph (one edge per transfer, key = tx_id)"
+  },
+  "views": [
+    {
+      "center": "904:FEE6F2606",
+      "hops": 1,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 8,
+      "reachable_edges": 13,
+      "shown_nodes": 8,
+      "shown_edges": 13,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "requested with --focus"
+    },
+    {
+      "center": "900:F00SHARED",
+      "hops": 1,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 6,
+      "reachable_edges": 8,
+      "shown_nodes": 6,
+      "shown_edges": 8,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "requested with --focus"
+    },
+    {
+      "center": "903:F00SHARED",
+      "hops": 1,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 4,
+      "reachable_edges": 4,
+      "shown_nodes": 4,
+      "shown_edges": 4,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "requested with --focus"
+    },
+    {
+      "center": "904:FF0C26424",
+      "hops": 1,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 14,
+      "reachable_edges": 13,
+      "shown_nodes": 14,
+      "shown_edges": 13,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "13 counterparties"
+    },
+    {
+      "center": "903:F82FB2557",
+      "hops": 1,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 13,
+      "reachable_edges": 15,
+      "shown_nodes": 13,
+      "shown_edges": 15,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "12 counterparties"
+    },
+    {
+      "center": "902:F0F1B1F1B",
+      "hops": 2,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 6,
+      "reachable_edges": 8,
+      "shown_nodes": 6,
+      "shown_edges": 8,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "group of 6 accounts linked by label-1 transfers"
+    },
+    {
+      "center": "900:F213097E1",
+      "hops": 2,
+      "direction": "both",
+      "max_nodes": 30,
+      "max_edges": 60,
+      "reachable_nodes": 5,
+      "reachable_edges": 5,
+      "shown_nodes": 5,
+      "shown_edges": 5,
+      "omitted_nodes": 0,
+      "omitted_edges": 0,
+      "node_budget_hit": false,
+      "edge_budget_hit": false,
+      "truncated": false,
+      "reason": "group of 4 accounts linked by label-1 transfers"
+    }
+  ],
+  "timings_seconds": {
+    "ingest_s": 0.0033,
+    "analyze_s": 0.0033,
+    "graph_build_s": 0.0009,
+    "visualize_s": 0.1076
+  },
+  "peak_rss_mib": 118.2,
+  "measurement_method": "time.perf_counter per stage; peak RSS via resource.getrusage(RUSAGE_SELF).ru_maxrss (whole process, includes interpreter and imports)",
+  "environment": {
+    "python": "3.14.0",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O"
+  },
+  "outputs": [
+    "network.html",
+    "summary.json",
+    "ingestion_report.json",
+    "rejected_rows.csv",
+    "run_manifest.json"
+  ]
+}

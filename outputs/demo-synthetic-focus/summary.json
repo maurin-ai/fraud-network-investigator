@@ -1,0 +1,289 @@
+{
+  "provenance": {
+    "dataset": "FNI synthetic v1 (NOT IBM data)",
+    "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",
+    "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
+    "source_bytes": 31575,
+    "rows_limit": null,
+    "generated_at": "2026-11-29T00:31:14+00:00",
+    "tool": "fni 0.1.1"
+  },
+  "n_transactions": 358,
+  "n_accounts": 176,
+  "n_banks": 5,
+  "date_range": {
+    "min": "2022-09-01T00:49:00",
+    "max": "2022-09-14T23:27:00"
+  },
+  "amount_paid_by_payment_currency": {
+    "Euro": {
+      "count": 40,
+      "total": "14364.55",
+      "min": "17.24",
+      "median": "197.185",
+      "max": "1901.31"
+    },
+    "US Dollar": {
+      "count": 318,
+      "total": "264414.65",
+      "min": "10.39",
+      "median": "291.775",
+      "max": "9400.00"
+    }
+  },
+  "amount_received_by_receiving_currency": {
+    "Bitcoin": {
+      "count": 1,
+      "total": "0.017684",
+      "min": "0.017684",
+      "median": "0.017684",
+      "max": "0.017684"
+    },
+    "Euro": {
+      "count": 44,
+      "total": "16433.27",
+      "min": "17.24",
+      "median": "247.755",
+      "max": "1901.31"
+    },
+    "US Dollar": {
+      "count": 313,
+      "total": "261883.37",
+      "min": "10.39",
+      "median": "284.93",
+      "max": "9400.00"
+    }
+  },
+  "payment_formats": {
+    "ACH": 124,
+    "Credit Card": 90,
+    "Wire": 57,
+    "Cheque": 48,
+    "Cash": 35,
+    "Reinvestment": 3,
+    "Bitcoin": 1
+  },
+  "label_distribution": {
+    "counts": {
+      "0": 333,
+      "1": 25
+    },
+    "share_label_1": 0.06983240223463687,
+    "note": "Dataset labels ('Is Laundering') as provided in the file. Not model predictions."
+  },
+  "accounts_touching_label_1_tx": 24,
+  "cross_currency_transfers": 5,
+  "self_transfers": 3,
+  "top_accounts_by_unique_counterparties": [
+    {
+      "account": "904:FF0C26424",
+      "out_tx": 6,
+      "in_tx": 7,
+      "total_tx": 13,
+      "out_counterparties": 6,
+      "in_counterparties": 7,
+      "unique_counterparties": 13,
+      "labeled_1_tx": 13
+    },
+    {
+      "account": "903:F82FB2557",
+      "out_tx": 8,
+      "in_tx": 4,
+      "total_tx": 12,
+      "out_counterparties": 8,
+      "in_counterparties": 4,
+      "unique_counterparties": 12,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "902:F614796C9",
+      "out_tx": 0,
+      "in_tx": 10,
+      "total_tx": 10,
+      "out_counterparties": 0,
+      "in_counterparties": 10,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FA025B080",
+      "out_tx": 4,
+      "in_tx": 6,
+      "total_tx": 10,
+      "out_counterparties": 4,
+      "in_counterparties": 6,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FA75F01BB",
+      "out_tx": 6,
+      "in_tx": 4,
+      "total_tx": 10,
+      "out_counterparties": 6,
+      "in_counterparties": 4,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FAF51F144",
+      "out_tx": 8,
+      "in_tx": 2,
+      "total_tx": 10,
+      "out_counterparties": 8,
+      "in_counterparties": 2,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "901:F73929CFA",
+      "out_tx": 2,
+      "in_tx": 9,
+      "total_tx": 11,
+      "out_counterparties": 2,
+      "in_counterparties": 7,
+      "unique_counterparties": 9,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "900:F38ADACAF",
+      "out_tx": 2,
+      "in_tx": 6,
+      "total_tx": 8,
+      "out_counterparties": 2,
+      "in_counterparties": 6,
+      "unique_counterparties": 8,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "901:F2F2AE1ED",
+      "out_tx": 2,
+      "in_tx": 6,
+      "total_tx": 8,
+      "out_counterparties": 2,
+      "in_counterparties": 6,
+      "unique_counterparties": 8,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "901:FAC20D73A",
+      "out_tx": 3,
+      "in_tx": 5,
+      "total_tx": 8,
+      "out_counterparties": 3,
+      "in_counterparties": 5,
+      "unique_counterparties": 8,
+      "labeled_1_tx": 0
+    }
+  ],
+  "top_accounts_by_transaction_count": [
+    {
+      "account": "904:FF0C26424",
+      "out_tx": 6,
+      "in_tx": 7,
+      "total_tx": 13,
+      "out_counterparties": 6,
+      "in_counterparties": 7,
+      "unique_counterparties": 13,
+      "labeled_1_tx": 13
+    },
+    {
+      "account": "903:F82FB2557",
+      "out_tx": 8,
+      "in_tx": 4,
+      "total_tx": 12,
+      "out_counterparties": 8,
+      "in_counterparties": 4,
+      "unique_counterparties": 12,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "901:F73929CFA",
+      "out_tx": 2,
+      "in_tx": 9,
+      "total_tx": 11,
+      "out_counterparties": 2,
+      "in_counterparties": 7,
+      "unique_counterparties": 9,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "902:F614796C9",
+      "out_tx": 0,
+      "in_tx": 10,
+      "total_tx": 10,
+      "out_counterparties": 0,
+      "in_counterparties": 10,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FA025B080",
+      "out_tx": 4,
+      "in_tx": 6,
+      "total_tx": 10,
+      "out_counterparties": 4,
+      "in_counterparties": 6,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FA75F01BB",
+      "out_tx": 6,
+      "in_tx": 4,
+      "total_tx": 10,
+      "out_counterparties": 6,
+      "in_counterparties": 4,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FAF51F144",
+      "out_tx": 8,
+      "in_tx": 2,
+      "total_tx": 10,
+      "out_counterparties": 8,
+      "in_counterparties": 2,
+      "unique_counterparties": 10,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "900:F7746D6CD",
+      "out_tx": 3,
+      "in_tx": 6,
+      "total_tx": 9,
+      "out_counterparties": 3,
+      "in_counterparties": 6,
+      "unique_counterparties": 7,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "901:FFF344F93",
+      "out_tx": 6,
+      "in_tx": 3,
+      "total_tx": 9,
+      "out_counterparties": 5,
+      "in_counterparties": 3,
+      "unique_counterparties": 8,
+      "labeled_1_tx": 0
+    },
+    {
+      "account": "904:FEE6F2606",
+      "out_tx": 7,
+      "in_tx": 2,
+      "total_tx": 9,
+      "out_counterparties": 5,
+      "in_counterparties": 2,
+      "unique_counterparties": 7,
+      "labeled_1_tx": 0
+    }
+  ],
+  "inconsistencies_and_limitations": [
+    "6 row(s) rejected; see ingestion_report.json and rejected_rows.csv.",
+    "1 exact duplicate row(s) kept as separate transfers (a log can legitimately repeat identical rows; cannot be verified).",
+    "5 cross-currency transfer(s): paid and received amounts are in different currencies and are reported on separate sides, never summed together.",
+    "3 self-transfer(s) (same bank+account on both sides), kept as self-loops.",
+    "Timestamps have minute resolution and no time zone in the source format.",
+    "Labels mark transactions, not accounts; an account touching a label-1 transaction is not itself labeled in the source."
+  ]
+}

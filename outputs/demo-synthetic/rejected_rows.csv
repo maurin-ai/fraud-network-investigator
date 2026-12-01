@@ -1,0 +1,7 @@
+line_no,reasons,raw_cells_json
+53,invalid_timestamp,"[""2022-09-03 10:00"", ""900"", ""FBADROW01"", ""901"", ""FBADROW02"", ""10.00"", ""US Dollar"", ""10.00"", ""US Dollar"", ""ACH"", ""0""]"
+105,negative_amount_paid;negative_amount_received,"[""2022/09/04 10:00"", ""900"", ""FBADROW01"", ""901"", ""FBADROW02"", ""-5.00"", ""US Dollar"", ""-5.00"", ""US Dollar"", ""ACH"", ""0""]"
+157,invalid_amount_paid;invalid_amount_received,"[""2022/09/05 10:00"", ""900"", ""FBADROW01"", ""901"", ""FBADROW02"", ""12,50"", ""US Dollar"", ""abc"", ""US Dollar"", ""ACH"", ""0""]"
+209,missing_to_account,"[""2022/09/06 10:00"", ""900"", ""FBADROW01"", ""901"", """", ""10.00"", ""US Dollar"", ""10.00"", ""US Dollar"", ""ACH"", ""0""]"
+261,invalid_label,"[""2022/09/07 10:00"", ""900"", ""FBADROW01"", ""901"", ""FBADROW02"", ""10.00"", ""US Dollar"", ""10.00"", ""US Dollar"", ""ACH"", ""yes""]"
+313,wrong_column_count:8,"[""2022/09/08 10:00"", ""900"", ""FBADROW01"", ""901"", ""FBADROW02"", ""10.00"", ""US Dollar"", ""10.00""]"

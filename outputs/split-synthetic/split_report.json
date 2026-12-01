@@ -1,0 +1,64 @@
+{
+  "provenance": {
+    "dataset": "FNI synthetic v1 (NOT IBM data)",
+    "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",
+    "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
+    "source_bytes": 31575,
+    "rows_limit": null,
+    "generated_at": "2026-11-29T00:31:14+00:00",
+    "tool": "fni 0.1.1"
+  },
+  "requested_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "rule": "chronological; whole timestamp groups per partition; ties never split",
+  "partitions": {
+    "train": {
+      "transactions": 251,
+      "label_1": 21,
+      "label_0": 230,
+      "unlabeled": 0,
+      "share_label_1": 0.0837,
+      "first_timestamp": "2022-09-01 00:49",
+      "last_timestamp": "2022-09-10 17:24",
+      "distinct_timestamps": 249,
+      "has_both_classes": true,
+      "metrics_allowed": true
+    },
+    "validation": {
+      "transactions": 54,
+      "label_1": 4,
+      "label_0": 50,
+      "unlabeled": 0,
+      "share_label_1": 0.0741,
+      "first_timestamp": "2022-09-10 19:08",
+      "last_timestamp": "2022-09-12 22:19",
+      "distinct_timestamps": 54,
+      "has_both_classes": true,
+      "metrics_allowed": true
+    },
+    "test": {
+      "transactions": 53,
+      "label_1": 0,
+      "label_0": 53,
+      "unlabeled": 0,
+      "share_label_1": 0.0,
+      "first_timestamp": "2022-09-12 23:22",
+      "last_timestamp": "2022-09-14 23:27",
+      "distinct_timestamps": 52,
+      "has_both_classes": false,
+      "metrics_allowed": false
+    }
+  },
+  "timestamps_shared_across_partitions": 0,
+  "exact_duplicates_crossing_partitions": 0,
+  "repeated_transfers_crossing_partitions": 1,
+  "repeated_transfers_policy": "kept; counted here; features must not use future repeats",
+  "status": "insufficient_for_evaluation",
+  "partitions_without_both_classes": [
+    "test"
+  ],
+  "note": "Illustrative split for protocol testing only. No model was trained and no detection performance may be claimed from this report."
+}

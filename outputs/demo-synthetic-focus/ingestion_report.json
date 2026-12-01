@@ -1,0 +1,35 @@
+{
+  "provenance": {
+    "dataset": "FNI synthetic v1 (NOT IBM data)",
+    "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",
+    "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
+    "source_bytes": 31575,
+    "rows_limit": null,
+    "generated_at": "2026-11-29T00:31:14+00:00",
+    "tool": "fni 0.1.1"
+  },
+  "source_path": "data/synthetic/fni-synthetic-v1_trans.csv",
+  "source_sha256": "ff88b853bde6093d7223c4e85044c92c48bcc38816e6a005989ecd03c9619082",
+  "source_bytes": 31575,
+  "schema": "ibm_aml_trans_v1",
+  "rows_read": 364,
+  "accepted": 358,
+  "rejected": 6,
+  "rejection_reasons": {
+    "invalid_amount_paid": 1,
+    "invalid_amount_received": 1,
+    "invalid_label": 1,
+    "invalid_timestamp": 1,
+    "missing_to_account": 1,
+    "negative_amount_paid": 1,
+    "negative_amount_received": 1,
+    "wrong_column_count:8": 1
+  },
+  "rejection_note": "A row can have several reasons; counts are per reason.",
+  "warnings": {
+    "cross_currency_transfer": 5,
+    "self_transfer": 3
+  },
+  "exact_duplicate_rows_kept": 1,
+  "truncated_at_limit": false
+}
