@@ -59,6 +59,13 @@ The modeling and final-evaluation tests consume what the real commands write: th
 `verification.json` is produced by `run_baseline` itself (it is no longer written by a test fixture), and the HGB
 tests read the versioned `configs/hgb_hi_small_v1.json`.
 
+### GitHub Actions on Linux
+
+The repository includes `.github/workflows/tests.yml`. On Ubuntu 26.04 with Python 3.14.10,
+the portable suite passed with **208 passed, 7 skipped**, and the synthetic demo completed.
+The additional two skips (compared with a clean macOS checkout) are explicitly limited to
+case-insensitive filesystems. CI uses no IBM files and does not run the full benchmark.
+
 ## B. Full path with IBM HI-Small
 
 Each heavy step can be wrapped in `scripts/measure.py --label <name> -- <command>` to log its wall time and peak RSS.

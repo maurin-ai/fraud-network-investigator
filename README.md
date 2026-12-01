@@ -142,7 +142,7 @@ periods, which is one more reason to treat scores as rankings rather than probab
   streams from disk instead. Measured peaks: features 288 MiB, logistic training 4.3 GiB, explorer queries
   123 MiB.
 * **Not production software.** There is no authentication or multi-user support, and it binds to localhost
-  only. It was developed and tested only on Python 3.14.0, macOS arm64.
+  only. The full benchmark was measured on Python 3.14.0, macOS arm64. Portable tests and the small demo also pass in GitHub Actions on Ubuntu with Python 3.14.
 
 ## Run it
 
@@ -228,6 +228,16 @@ hard links and case variants. On a collision it exits with code 2 and writes not
 `provenance` block with the source path, the SHA-256 of the source bytes and the tool version.
 In the HTML report, a node is a `bank:account` and each arrow is one transfer. Orange marks the dataset's
 label, **not a prediction**. Each view is capped by account and transfer budgets that never look at labels.
+
+## Continuous integration
+
+[GitHub Actions](https://github.com/maurin-ai/fraud-network-investigator/actions/workflows/tests.yml)
+installs the pinned dependencies, runs pytest, and builds the included synthetic demo on Linux.
+It does not download the IBM dataset or reproduce the full ML benchmark.
+
+Verified on Ubuntu 26.04 / Python 3.14.10: **208 passed, 7 skipped**. Five skips require the optional IBM
+artifacts; two require a case-insensitive filesystem. On the clean macOS checkout the corresponding
+result was **210 passed, 5 skipped**. The complete local suite with IBM artifacts has **215 tests**.
 
 ## Development note
 
