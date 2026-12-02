@@ -99,6 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8810)
     s.add_argument("--build-only", action="store_true", help="build the demo database and exit (no server)")
 
+    s = sub.add_parser("explorer-static", help="static website preview of the explorer demo (for GitHub Pages)")
+    s.add_argument("--out", default="outputs/explorer-static")
+
     s = sub.add_parser("demo", help="full run: ingest, analyze, graph, HTML")
     s.add_argument("path", nargs="?", default="data/synthetic/fni-synthetic-v1_trans.csv")
     s.add_argument("--out", default="outputs/demo-synthetic")
@@ -203,6 +206,10 @@ def _dispatch(a) -> int:
         if not a.build_only:
             from .explorer.server import serve
             serve(db, ".", a.port, label="explorer DEMO (FNI synthetic data, not IBM data)")
+    elif a.cmd == "explorer-static":
+        from .explorer.static_preview import export_static
+        info = export_static(a.out)
+        print(json.dumps({"site": a.out, **info, "preview": f"python -m http.server 8820 --directory {a.out}"}, indent=2))
     elif a.cmd == "demo":
         from .pipeline import run
         m = run(a.path, a.out, focus=a.focus, hops=a.hops, max_nodes=a.max_nodes, max_edges=a.max_edges,

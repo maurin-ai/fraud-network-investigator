@@ -17,7 +17,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-fni = ["third_party/*.txt", "third_party/*.json", "explorer/static/*"]
+fni = ["third_party/*.txt", "third_party/*.json", "explorer/static/*", "explorer/static_preview/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,78 @@
+# Static preview of the explorer demo on GitHub Pages (FNI synthetic data only; no IBM data).
+# Manual only. Uploads ONLY the generated folder outputs/explorer-static, never the repository root.
+# Requires Settings → Pages → Source: "GitHub Actions" before the deploy job can succeed.
+# Action versions: latest releases checked on 2026-12-01 (configure-pages is not needed for a plain static site
+# with relative URLs and is not used). Docs: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+name: Static preview (GitHub Pages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify (portable tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ml.txt
+            requirements-dev.txt
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run portable tests
+        run: python -m pytest -q -rs
+
+  build:
+    name: Build static preview
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ml.txt
+            requirements-dev.txt
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Export and validate the static preview
+        env:
+          PYTHONPATH: src
+        run: python -m fni explorer-static --out outputs/explorer-static
+      - name: Upload only the generated preview folder
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: outputs/explorer-static
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

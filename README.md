@@ -174,7 +174,7 @@ validation, the network graph and the HTML report.
 .venv/bin/python -m fni generate-synthetic --out /tmp/fni-check --seed 20260901   # byte-identical to data/synthetic/
 .venv/bin/python -m fni demo --out outputs/demo-local                             # ingest, analyze, graph, HTML
 open outputs/demo-local/network.html
-.venv/bin/python -m pytest -q                                                     # 284 pass, 5 skip without IBM files
+.venv/bin/python -m pytest -q                                                     # 306 pass, 5 skip without IBM files
 ```
 
 ### A2. Explorer demo: guided cases on FNI synthetic data, no download
@@ -192,6 +192,19 @@ examples of structures, not cases found by a model. There is **no model in the d
 shown. The generator's labels are hidden unless revealed. Every case can be downloaded as a printable HTML report or as
 JSON. The default report contains no labels; after an explicit reveal, both formats can include them, in a separate
 retrospective section. Reports name their data source, the hash of the source CSV and the data license. See [docs/EXPLORER.md](docs/EXPLORER.md#demo-mode-fni-synthetic-data).
+
+### A3. Static preview for the browser (GitHub Pages), not yet deployed
+
+```bash
+.venv/bin/python -m fni explorer-static                          # writes outputs/explorer-static/
+python3 -m http.server 8820 --directory outputs/explorer-static  # review at http://127.0.0.1:8820/
+```
+
+A static website built from the same demo, for hosting on GitHub Pages. It offers the three guided cases, each with a
+1-hop and a 2-hop view precomputed by the explorer's own Python code, the HTML and JSON case reports, and an
+explicit retrospective label reveal. It contains only FNI synthetic data: no IBM data, no model, no database. A
+manual-only workflow (`.github/workflows/pages.yml`) can publish it. It has **not been deployed**, so there is no live
+site yet. Details: [docs/STATIC_PREVIEW.md](docs/STATIC_PREVIEW.md).
 
 ### B. Full path: IBM HI-Small, the benchmark and the explorer
 
@@ -234,6 +247,7 @@ RELATORIO_*.md      per-delivery reports (Portuguese)
 | [docs/PROJECT_WALKTHROUGH.md](docs/PROJECT_WALKTHROUGH.md) | Guided tour with exercises (Portuguese) |
 | [docs/ML_PROTOCOL.md](docs/ML_PROTOCOL.md) | Evaluation protocol: split, selection, thresholds, one-time test |
 | [docs/EXPLORER.md](docs/EXPLORER.md) | Explorer architecture, safeguards, measured latency |
+| [docs/STATIC_PREVIEW.md](docs/STATIC_PREVIEW.md) | Static browser preview: export, local review, GitHub Pages deployment |
 | [docs/MODELING_BASE.md](docs/MODELING_BASE.md) | Sort and time-safe features for HI-Small |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log (D1 to D48) |
 | [docs/DATA_SOURCE.md](docs/DATA_SOURCE.md) | Source, licenses, fields, label caveats |
@@ -267,7 +281,8 @@ Before the pre-publication fixes, CI on Ubuntu 26.04 / Python 3.14.10 reported *
 skips need the optional IBM artifacts; two need a case-insensitive filesystem), and the clean macOS checkout
 **210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS
 without the IBM artifacts, **258 passed, 5 skipped**. With the explorer demo (2026-12-01):
-**289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. The
+**289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. With the static preview (working copy,
+not yet committed or run in CI): **311 tests collected, 306 passed, 5 skipped** on macOS without the IBM artifacts. The
 [explorer-demo CI run for commit `aaad2a6`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46761061250)
 verified **281 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10 and built both the synthetic HTML report
 and the self-contained explorer demo successfully. The earlier
