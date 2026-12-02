@@ -1,8 +1,13 @@
 # Static preview (GitHub Pages)
 
 A static website that lets visitors explore the three guided cases of the explorer demo in a browser, with
-their graphs, timelines, per-currency summaries and downloadable case reports. It is **prepared but not deployed**:
-nothing is live until the deployment below has been run and checked.
+their graphs, timelines, per-currency summaries and downloadable case reports.
+
+**Deployed URL:** [https://maurin-ai.github.io/fraud-network-investigator/](https://maurin-ai.github.io/fraud-network-investigator/). GitHub reported a successful
+[verification, build and deployment on 2026-12-02](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46887449787) for commit `3299691`.
+The verification job passed 303 tests with 8 skipped. The post-deployment visual browser check could not be
+repeated because the local execution environment disconnected; the earlier local browser checks remain the
+visual evidence for this version.
 
 ## Three different things
 
@@ -91,11 +96,11 @@ Serve the folder over HTTP.
   * if plotly.js fails to load, the page says so and the timeline, summaries and reports remain complete;
   * loading and error messages appear in a status area that screen readers announce.
 
-## Deployment procedure (when approved)
+## Deployment procedure
 
 The workflow `.github/workflows/pages.yml` is **manual only** (`workflow_dispatch`).
 
-1. In the repository on GitHub (the repository itself is public; the website is not deployed yet): **Settings → Pages →
+1. In the repository on GitHub (already enabled for this public repository): **Settings → Pages →
    Build and deployment → Source: GitHub Actions**.
 2. **Actions → Static preview (GitHub Pages) → Run workflow.** The workflow runs three jobs:
    * `verify` runs the portable tests;
