@@ -141,6 +141,10 @@ async function renderCase(caseId, viewId, token) {
     Shapes in this graph are context for investigation, not evidence of wrongdoing.</div>
     <p class="small muted">This transaction + ${n.history_edges_shown} earlier transfers (limit ${ctx.limits.max_edges}) and ${n.nodes_shown} accounts
     (limit ${ctx.limits.max_nodes}). Direct (hop-1) history: ${n.hop1_history_total} transfers, <b>${n.hop1_history_omitted} not drawn</b>${n.edges_skipped_by_node_budget ? `, ${n.edges_skipped_by_node_budget} skipped by the account limit` : ""}${n.hop2.requested ? `; hop 2: ${n.hop2.shown} transfers (≤ ${n.hop2.per_account_limit} per account; totals not counted)` : ""}.</p>
+    <div class="graph-tools" role="toolbar" aria-label="Graph controls">
+      <button type="button" data-g="in" disabled>Zoom in</button><button type="button" data-g="out" disabled>Zoom out</button>
+      <button type="button" data-g="reset" disabled>Reset view</button><button type="button" data-g="png" disabled>Save image</button>
+      <span class="muted small">Hover or tap a dot on a line for the transfer, an account for its transfer counts.</span></div>
     <div id="graph" role="img" aria-label="Directed graph of this transaction and the earlier transfers listed in the timeline below"></div>
     <h3>Timeline (oldest first)</h3>
     <div class="scroll"><table><caption class="muted small" style="text-align:left">Every transfer drawn in the graph</caption>
@@ -156,7 +160,7 @@ async function renderCase(caseId, viewId, token) {
       <tbody>${summary.map(([a, d, ccy, x]) => `<tr><td>${esc(a)}</td><td>${d}</td><td>${esc(ccy)}</td><td class="num">${x.transfers}</td><td class="num">${money(x.total)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">No earlier transfers.</td></tr>'}</tbody></table></div>
   </section>`;
   status("");
-  drawGraph(p.figure);
+  drawGraph(p.figure, `fni-graph-${key}`);
   const rv = $("#reveal-labels");
   if (rv) rv.onclick = async () => {
     const mine = navSeq;                          // the page this reveal belongs to
@@ -178,15 +182,84 @@ async function renderCase(caseId, viewId, token) {
   return true;
 }
 
-function drawGraph(fig) {
+/* ---- graph presentation (shared logic with the local explorer): theme, size and controls only.
+   The figure's data (positions, transfers, hover text) is used exactly as exported. */
+const GRAPH_DARK = {"edge-history": "#7d8899", "edge-hop2": "#5c6677", "edge-event": "#ff8a5c", "node-payer": "#7aa2ff",
+                    "node-payee": "#5ad1c0", "node-self": "#b197fc", "node-other": "#9aa3af"};
+/* Returns a NEW, styled figure: the original (for example a cached case) is never modified, so drawing the same case
+   again (label reveal or hide, revisit, resize) always starts from the exported figure. Plotly also writes into the
+   objects it is given, which then belong to the copy only. */
+function prepareFigure(original, width) {
+  const fig = JSON.parse(JSON.stringify(original));
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const compact = width < 560;
+  const L = fig.layout;
+  L.font = {...(L.font || {}), color: dark ? "#e5e7eb" : "#111827", size: compact ? 11 : 12};
+  L.legend = {...(L.legend || {}), font: {size: compact ? 11 : 12}};
+  const aspect = (L.meta && L.meta.aspect) || 0.6;
+  L.height = Math.round(Math.min(compact ? 520 : 640, Math.max(compact ? 330 : 400, width * aspect + 70)));
+  L.dragmode = matchMedia("(pointer: coarse)").matches ? false : "pan";   // touch: keep page scrolling
+  if (compact) {
+    // narrow screens: smaller marks, role-only chips, and account names left to the tap/hover and the timeline
+    for (const tr of fig.data) {
+      const tag = String(tr.meta || "");
+      if (tag.startsWith("node-")) {
+        tr.mode = "markers";
+        if (tr.marker) tr.marker = {...tr.marker, size: Math.round((tr.marker.size || 15) * 0.7)};
+      }
+      if (tr.line && tag.startsWith("edge-")) tr.line = {...tr.line, width: Math.max(1.2, tr.line.width * 0.8)};
+    }
+    for (const a of L.annotations || []) {
+      if (String(a.name || "").startsWith("label-")) { a.text = String(a.text).split(" · ")[0]; a.yshift = -22; a.font = {...(a.font || {}), size: 11}; }
+      else if (a.standoff) { a.standoff = Math.round(a.standoff * 0.7); a.arrowwidth = Math.max(1.2, (a.arrowwidth || 1.6) * 0.8); }
+    }
+  }
+  if (dark) {
+    for (const tr of fig.data) {
+      const c = GRAPH_DARK[String(tr.meta || "").replace(/-hover$/, "")];
+      if (!c) continue;
+      if (tr.line) tr.line = {...tr.line, color: c};
+      if (tr.marker) tr.marker = {...tr.marker, color: c, line: tr.marker.line ? {...tr.marker.line, color: "#171a21"} : undefined};
+    }
+    for (const a of L.annotations || []) {
+      if (GRAPH_DARK[a.name]) a.arrowcolor = GRAPH_DARK[a.name];
+      const tag = String(a.name || "").replace(/^label-/, "");
+      if (String(a.name || "").startsWith("label-")) {   // payer / payee chips
+        a.bgcolor = "rgba(23,26,33,0.94)";
+        a.bordercolor = GRAPH_DARK[tag] || a.bordercolor;
+        a.font = {...(a.font || {}), color: "#e5e7eb"};
+      }
+    }
+    L.hoverlabel = {...(L.hoverlabel || {}), bgcolor: "#1e2330", bordercolor: "#3a4252", font: {...((L.hoverlabel || {}).font || {}), color: "#e5e7eb"}};
+  }
+  return fig;
+}
+function wireGraphControls(el, bar, fig, filename) {
+  if (!bar) return;
+  const m = fig.layout.meta || {};
+  const zoom = f => {
+    const xr = el.layout.xaxis.range, yr = el.layout.yaxis.range;
+    const cx = (xr[0] + xr[1]) / 2, cy = (yr[0] + yr[1]) / 2, hx = (xr[1] - xr[0]) * f / 2, hy = (yr[1] - yr[0]) * f / 2;
+    Plotly.relayout(el, {"xaxis.range": [cx - hx, cx + hx], "yaxis.range": [cy - hy, cy + hy]});
+  };
+  const act = {in: () => zoom(0.75), out: () => zoom(1 / 0.75),
+               reset: () => Plotly.relayout(el, {"xaxis.range": m.x_range, "yaxis.range": m.y_range}),
+               png: () => Plotly.downloadImage(el, {format: "png", filename, width: 1400, height: Math.round(1400 * (m.aspect || 0.6)) + 80, scale: 1})};
+  for (const b of bar.querySelectorAll("button[data-g]")) { b.disabled = false; b.onclick = () => act[b.dataset.g](); }
+}
+
+function drawGraph(fig, filename) {
   const el = $("#graph");
   try {
     if (!window.Plotly) throw new Error("the plotly.js file did not load");
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    fig.layout.font = {color: dark ? "#e5e7eb" : "#111827"};
-    Plotly.newPlot(el, fig.data, fig.layout, {responsive: true, displaylogo: false});
+    const shown = prepareFigure(fig, el.clientWidth || 800);
+    Plotly.newPlot(el, shown.data, shown.layout, {responsive: true, displaylogo: false, displayModeBar: false,
+                                                  scrollZoom: false, doubleClick: "reset"});
+    wireGraphControls(el, document.querySelector(".graph-tools"), shown, filename);
   } catch (e) {
     el.removeAttribute("role");
+    const bar = document.querySelector(".graph-tools");
+    if (bar) bar.hidden = true;
     el.innerHTML = `<p class="error">The graph could not be drawn (${esc(e.message)}). The timeline, the summaries and the reports on this page are complete without it.</p>`;
   }
 }

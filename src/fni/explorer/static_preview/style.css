@@ -34,7 +34,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 th{color:var(--muted);font-weight:600}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr.event td{font-weight:650}.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:var(--chip);color:var(--muted)}
 .chip.event{background:var(--eventbg);color:var(--event)}
-#graph{min-height:340px}
+#graph{min-height:330px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.graph-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.graph-tools button{min-height:32px;padding:5px 10px}.graph-tools .muted{margin-left:4px}
+.graph-tools[hidden]{display:none}
 code{font-size:12px;overflow-wrap:anywhere}
 ul.tight{margin:6px 0 0;padding-left:20px}
 .retro{border:2px dashed var(--muted);border-radius:8px;padding:10px 14px;margin-top:10px}

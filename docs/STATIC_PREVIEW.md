@@ -57,7 +57,9 @@ Serve the folder over HTTP.
   * plotly.js is bundled locally (`assets/plotly.min.js`), with no CDN and no external API.
 * **Client tests:** `tests/test_static_preview_client.py` runs the exported `app.js` in Node (no dependency) through
   `tests/js/static_preview_harness.js`. The harness uses a minimal DOM and a `fetch` whose responses the test
-  releases in a chosen order. It is skipped where Node.js is not installed.
+  releases in a chosen order. It also checks that drawing a graph never changes the cached figure: repeated label
+  reveals and hides, and revisits of a case, keep the same sizes and colours on a phone and on a desktop, in both
+  colour schemes, for this page and for the local explorer's page. It is skipped where Node.js is not installed.
 * **Notices:** `THIRD_PARTY_NOTICES.txt` and `notices.html` carry the verified plotly.js notices. The export refuses
   to run if the installed plotly.js bundle is not the inventoried one (SHA-256). `LICENSE.txt` covers the project's
   code and demo data.
@@ -82,7 +84,10 @@ Serve the folder over HTTP.
   repository and to the local application instructions.
 * **Case pages:**
   * views: switch between the two graph views;
-  * graph: zoom, pan and hover;
+  * graph: payer on the left, payee on the right, the selected transaction as a thick arrow; accounts placed by the
+    direction of their transfers (never by labels); zoom, reset and save-image buttons, pan, and hover or tap details for
+    every transfer and account. On a phone the graph keeps role labels only (account names stay in the hover and the
+    timeline); in dark mode it switches palette without recomputing anything;
   * transaction details, with a link to the source CSV;
   * timeline and per-currency summary;
   * downloads: the case report as HTML or JSON;

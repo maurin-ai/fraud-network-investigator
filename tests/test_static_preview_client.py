@@ -16,6 +16,7 @@ from fni.explorer.static_preview import export_static
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "tests/js/static_preview_harness.js"
+LOCAL_INDEX = ROOT / "src/fni/explorer/static/index.html"   # the local explorer page shares prepareFigure
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 
@@ -24,7 +25,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="Node.js is not installed")
 def results(tmp_path_factory):
     site = tmp_path_factory.mktemp("client") / "explorer-static"
     export_static(site, root=ROOT)
-    r = subprocess.run([NODE, str(HARNESS), str(site)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([NODE, str(HARNESS), str(site), str(LOCAL_INDEX)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     out = json.loads(r.stdout)
     assert out.pop("unhandledRejections") == [], "app.js let an asynchronous error escape"
@@ -79,3 +80,55 @@ def test_malformed_hash_shows_a_readable_error_and_recovers(results):
 def test_index_keeps_the_skip_link_target():
     html = (ROOT / "src/fni/explorer/static_preview/index.html").read_text()
     assert '<a class="skip" href="#main">' in html and 'id="main" tabindex="-1"' in html
+
+
+# ---- graph preparation never modifies the cached figure (regression: repeated compact scaling 21 -> 15 -> 11 px)
+
+PHONE = {"payerSize": 21, "payeeSize": 21, "otherSize": 11, "otherMode": "markers", "eventStandoff": 11,
+         "chips": [["<b>Payer</b>", -22, 11], ["<b>Payee</b>", -22, 11]], "payerColor": "#1d4ed8"}
+DESKTOP_DARK = {"payerSize": 30, "payeeSize": 30, "otherSize": 15, "otherMode": "markers+text", "eventStandoff": 16,
+                "payerColor": "#7aa2ff"}
+
+
+def _matches(look, expected):
+    return all(look[k] == v for k, v in expected.items())
+
+
+@pytest.mark.parametrize("scenario,expected", [("revealHidePhone", PHONE), ("revealHideDesktopDark", DESKTOP_DARK)])
+def test_reveal_hide_cycles_keep_graph_sizes_and_style(results, scenario, expected):
+    r = results[scenario]
+    assert r["revealed"] == [True, False] * 3 and r["plotCount"] == 7
+    assert _matches(r["first"], expected), r["first"]
+    for look in r["looks"]:
+        assert look == r["first"], "a reveal or hide changed the graph's appearance"
+    assert all(r["identical"]), "every redraw must equal the first drawing exactly"
+
+
+@pytest.mark.parametrize("scenario,expected", [("revisitPhone", PHONE),
+                                               ("revisitDesktop", {**DESKTOP_DARK, "payerColor": "#1d4ed8"})])
+def test_revisiting_a_cached_case_keeps_its_appearance(results, scenario, expected):
+    r = results[scenario]
+    assert r["fetches"] == 1, "the case must really come from the cache on revisits"
+    assert r["circularSame"] and r["payrollSame"]
+    assert _matches(r["circular"], expected) and r["circularLast"] == r["circular"]
+
+
+def test_phone_and_desktop_preparation_never_modify_the_original_figure(results):
+    r = results["preparationIsPure"]
+    assert r["localFound"], "prepareFigure was not found in the local explorer page"
+    assert {c["impl"] for c in r["cases"]} == {"app", "local"} and len(r["cases"]) == 2 * 4 * 6
+    for c in r["cases"]:
+        where = f"{c['impl']} {c['view']} {c['opts']}"
+        assert c["unchanged"], f"{where}: the original figure was modified"
+        assert c["newObject"] and c["repeatable"], where
+        assert c["originalPayerSize"] == 30, where
+        assert c["payerSize"] == (21 if c["opts"]["graphWidth"] < 560 else 30), where
+
+
+def test_both_pages_share_the_same_prepare_figure():
+    def extract(text):
+        start = text.index("function prepareFigure(")
+        return text[start:text.index("\n}\n", start) + 3]
+    app = (ROOT / "src/fni/explorer/static_preview/app.js").read_text()
+    assert extract(app) == extract(LOCAL_INDEX.read_text())
+    assert "JSON.parse(JSON.stringify(original))" in extract(app)
