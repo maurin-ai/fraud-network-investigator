@@ -3,11 +3,16 @@
 A static website that lets visitors explore the three guided cases of the explorer demo in a browser, with
 their graphs, timelines, per-currency summaries and downloadable case reports.
 
-**Deployed URL:** [https://maurin-ai.github.io/fraud-network-investigator/](https://maurin-ai.github.io/fraud-network-investigator/). GitHub reported a successful
-[verification, build and deployment on 2026-12-02](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46887449787) for commit `3299691`.
-The verification job passed 303 tests with 8 skipped. The post-deployment visual browser check could not be
-repeated because the local execution environment disconnected; the earlier local browser checks remain the
-visual evidence for this version.
+**Deployed URL:** [https://maurin-ai.github.io/fraud-network-investigator/](https://maurin-ai.github.io/fraud-network-investigator/).
+The [graph-update verification, build and deployment on 2026-12-02](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46900116241)
+succeeded for commit `0b9c58d`. The verification job passed **317 tests with 8 skipped** on Ubuntu.
+Post-deployment browser checks confirmed all six views load, desktop zoom/reset controls work, and a case-page
+refresh works. At 375px, the circular case's payer/payee nodes stayed at 21px through three label reveal/hide
+cycles, with no horizontal overflow. The inspected desktop and mobile views had no browser console errors.
+
+The initial [deployment](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46887449787), for
+commit `3299691`, passed 303 tests with 8 skipped. Its live browser check was interrupted by a local environment
+disconnect; the graph update above has now been checked on the public site.
 
 ## Three different things
 

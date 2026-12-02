@@ -285,7 +285,9 @@ skips need the optional IBM artifacts; two need a case-insensitive filesystem), 
 **210 passed, 5 skipped**. After the pre-publication fixes (2026-12-01) the suite collects **263 tests**: on macOS
 without the IBM artifacts, **258 passed, 5 skipped**. With the explorer demo (2026-12-01):
 **289 tests collected, 284 passed, 5 skipped** on macOS without the IBM artifacts. With the static preview (2026-12-02): **311 tests collected, 306 passed, 5 skipped** on macOS without the IBM artifacts.
-With the graph improvements (working copy, not yet committed or run in CI): **325 tests collected, 320 passed, 5 skipped** on macOS without the IBM artifacts.
+With the graph improvements (2026-12-02): **325 tests collected, 320 passed, 5 skipped** on macOS without the IBM artifacts.
+The [graph-update Pages verification job](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46900116241)
+passed **317 tests with 8 skipped** on Ubuntu for commit `0b9c58d`.
 The [Pages verification job](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46887449787) passed **303 tests with 8 skipped** on Ubuntu before building and deploying the site. The
 [explorer-demo CI run for commit `aaad2a6`](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46761061250)
 verified **281 passed, 8 skipped** on Ubuntu 26.04 / Python 3.14.10 and built both the synthetic HTML report

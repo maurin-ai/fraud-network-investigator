@@ -53,7 +53,9 @@ This path does **not** train models, does not use IBM data, and does not start t
 | **Optional integrations:** `test_config_fixture_is_identical_to_frozen_config` (configs copy == frozen config) and `test_summary_equals_a_fresh_build_from_the_frozen_sources` | Yes: the frozen `outputs/ibm-hi-small/` JSON files | Skipped |
 
 With every IBM artifact present, the suite ran **215 passed** before the pre-publication fixes; in a clean checkout,
-**210 passed, 5 skipped**. With the graph improvements (working copy, not yet in CI): **325 tests collected**, **320 passed, 5 skipped** on macOS without the IBM artifacts.
+**210 passed, 5 skipped**. With the graph improvements (2026-12-02): **325 tests collected**, **320 passed, 5 skipped** on macOS without the IBM artifacts.
+The [graph-update Pages verification job](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46900116241)
+passed **317 tests with 8 skipped** on Ubuntu for commit `0b9c58d`.
 With the static preview (2026-12-02): **311 tests collected**, **306 passed,
 5 skipped** on macOS without the IBM artifacts. The [Pages verification job](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46887449787) passed **303 tests with 8 skipped** on Ubuntu before a successful static build and deployment. With the explorer demo: **289 tests collected**, **284 passed, 5 skipped** on macOS
 without the IBM artifacts. After the pre-publication fixes (2026-12-01): **263 tests collected**, **258 passed, 5 skipped** on macOS
