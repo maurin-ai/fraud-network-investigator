@@ -1,8 +1,10 @@
-# Browser demo redesign (local proposal)
+# Browser demo redesign (published)
 
 Scope: the static public demo in `src/fni/explorer/static_preview/` only. The local explorer keeps its own page; it
 shares only the graph styling (`prepareFigure`) and the graph palette in `graphview.py`. No model, IBM artifact or
-data changed. This redesign is **not committed or deployed**; it awaits review.
+data changed. The owner approved this redesign, and commit `32f5c85` was deployed on 2026-12-03.
+The [Pages workflow](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/47136077458)
+passed 318 tests with 8 skipped, then built and deployed successfully. See `STATIC_PREVIEW.md` for live browser checks.
 
 ## How the direction was chosen
 

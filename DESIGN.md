@@ -143,7 +143,7 @@ components:
 
 # Design System: Fraud Network Investigator, browser demo
 
-Scope: this system governs `src/fni/explorer/static_preview/` only (the public static demo). It is a local proposal awaiting the owner's visual review and is not deployed. It replaces an earlier draft (navy shell, steel ground, orange accent) in full; nothing from that draft carries over.
+Scope: this system governs `src/fni/explorer/static_preview/` only (the public static demo). The owner approved it, and it was deployed on 2026-12-03. It replaces an earlier draft (navy shell, steel ground, orange accent) in full; nothing from that draft carries over.
 
 ## Overview
 

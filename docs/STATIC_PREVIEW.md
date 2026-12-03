@@ -4,6 +4,15 @@ A static website that lets visitors explore the three guided cases of the explor
 their graphs, timelines, per-currency summaries and downloadable case reports.
 
 **Deployed URL:** [https://maurin-ai.github.io/fraud-network-investigator/](https://maurin-ai.github.io/fraud-network-investigator/).
+The [Security Print verification, build and deployment on 2026-12-03](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/47136077458)
+succeeded for commit `32f5c85`. The verification job passed **318 tests with 8 skipped** on Ubuntu.
+Live browser checks confirmed that all six graph views load without page overflow at 1440px, and a payroll
+timeline link opens the matching transfer details before and after zoom. At 375px, all four graph controls fit
+one row, use Public Sans at weight 520, and have no clipped labels or horizontal page overflow. The payroll
+2-hop payer/payee nodes stayed at 21px through three label reveal/hide cycles. No console errors were recorded.
+
+Earlier deployments:
+
 The [graph-update verification, build and deployment on 2026-12-02](https://github.com/maurin-ai/fraud-network-investigator/actions/runs/46900116241)
 succeeded for commit `0b9c58d`. The verification job passed **317 tests with 8 skipped** on Ubuntu.
 Post-deployment browser checks confirmed all six views load, desktop zoom/reset controls work, and a case-page

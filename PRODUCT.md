@@ -28,7 +28,7 @@ change its data, models, thresholds, evaluation, or artifact bindings. The stati
 The project name is Fraud Network Investigator. Mauro requested a distinctive frontend that feels less like an
 AI-generated template, using the available design guidance and the craft developed on his family website.
 On 2026-12-02 Mauro chose the "Security Print" direction for the browser demo in a design decision round. The
-built result is a local proposal awaiting his visual review; it is not committed or deployed.
+built result was approved and published on 2026-12-03. See `docs/STATIC_PREVIEW.md` for the deployment and live verification.
 
 ## Evidence on Hand
 
