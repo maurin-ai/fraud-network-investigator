@@ -262,8 +262,8 @@ async function renderCase(line){
 
 /* ---- graph presentation (shared logic with the local explorer): theme, size and controls only.
    The figure's data (positions, transfers, hover text) is used exactly as exported. */
-const GRAPH_DARK = {"edge-history": "#7d8899", "edge-hop2": "#5c6677", "edge-event": "#ff8a5c", "node-payer": "#7aa2ff",
-                    "node-payee": "#5ad1c0", "node-self": "#b197fc", "node-other": "#9aa3af"};
+const GRAPH_DARK = {"edge-history": "#7f978e", "edge-hop2": "#5d7369", "edge-event": "#ff7d66", "node-payer": "#7aa2ff",
+                    "node-payee": "#5ad1c0", "node-self": "#e0b062", "node-other": "#9db3aa"};
 /* Returns a NEW, styled figure: the original (for example a cached case) is never modified, so drawing the same case
    again (label reveal or hide, revisit, resize) always starts from the exported figure. Plotly also writes into the
    objects it is given, which then belong to the copy only. */
@@ -272,7 +272,7 @@ function prepareFigure(original, width) {
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const compact = width < 560;
   const L = fig.layout;
-  L.font = {...(L.font || {}), color: dark ? "#e5e7eb" : "#111827", size: compact ? 11 : 12};
+  L.font = {...(L.font || {}), color: dark ? "#e2ede7" : "#10241f", size: compact ? 11 : 12};
   L.legend = {...(L.legend || {}), font: {size: compact ? 11 : 12}};
   const aspect = (L.meta && L.meta.aspect) || 0.6;
   L.height = Math.round(Math.min(compact ? 520 : 640, Math.max(compact ? 330 : 400, width * aspect + 70)));
@@ -288,7 +288,7 @@ function prepareFigure(original, width) {
       if (tr.line && tag.startsWith("edge-")) tr.line = {...tr.line, width: Math.max(1.2, tr.line.width * 0.8)};
     }
     for (const a of L.annotations || []) {
-      if (String(a.name || "").startsWith("label-")) { a.text = String(a.text).split(" · ")[0]; a.yshift = -22; a.font = {...(a.font || {}), size: 11}; }
+      if (String(a.name || "").startsWith("label-")) { a.text = String(a.text).split(" · ")[0]; a.yshift = a.yshift > 0 ? 22 : -22; a.font = {...(a.font || {}), size: 11}; }
       else if (a.standoff) { a.standoff = Math.round(a.standoff * 0.7); a.arrowwidth = Math.max(1.2, (a.arrowwidth || 1.6) * 0.8); }
     }
   }
@@ -297,18 +297,18 @@ function prepareFigure(original, width) {
       const c = GRAPH_DARK[String(tr.meta || "").replace(/-hover$/, "")];
       if (!c) continue;
       if (tr.line) tr.line = {...tr.line, color: c};
-      if (tr.marker) tr.marker = {...tr.marker, color: c, line: tr.marker.line ? {...tr.marker.line, color: "#171a21"} : undefined};
+      if (tr.marker) tr.marker = {...tr.marker, color: c, line: tr.marker.line ? {...tr.marker.line, color: "#121d19"} : undefined};
     }
     for (const a of L.annotations || []) {
       if (GRAPH_DARK[a.name]) a.arrowcolor = GRAPH_DARK[a.name];
       const tag = String(a.name || "").replace(/^label-/, "");
       if (String(a.name || "").startsWith("label-")) {   // payer / payee chips
-        a.bgcolor = "rgba(23,26,33,0.94)";
+        a.bgcolor = "rgba(18,29,25,0.94)";
         a.bordercolor = GRAPH_DARK[tag] || a.bordercolor;
-        a.font = {...(a.font || {}), color: "#e5e7eb"};
+        a.font = {...(a.font || {}), color: "#e2ede7"};
       }
     }
-    L.hoverlabel = {...(L.hoverlabel || {}), bgcolor: "#1e2330", bordercolor: "#3a4252", font: {...((L.hoverlabel || {}).font || {}), color: "#e5e7eb"}};
+    L.hoverlabel = {...(L.hoverlabel || {}), bgcolor: "#16241f", bordercolor: "#3a554c", font: {...((L.hoverlabel || {}).font || {}), color: "#e2ede7"}};
   }
   return fig;
 }

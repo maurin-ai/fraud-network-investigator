@@ -2838,3 +2838,12 @@ EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Public Sans (static browser demo typography)
+
+The browser demo includes an unmodified variable TrueType font from
+[Google Fonts' Public Sans directory](https://github.com/google/fonts/tree/main/ofl/publicsans).
+Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans).
+The font is licensed under the SIL Open Font License, Version 1.1. The complete copyright and license text
+is retained in `src/fni/explorer/static_preview/PublicSans-OFL.txt` and published as `assets/PublicSans-OFL.txt`.
+The font is hosted locally; the site makes no font-service requests.

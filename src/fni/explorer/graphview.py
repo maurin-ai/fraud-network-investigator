@@ -33,15 +33,15 @@ from ..visualize import _bezier, _loop
 
 # light palette (the page swaps in the dark one by tag)
 EDGE_STYLE = {  # tag: (legend name, colour, width, dash)
-    "edge-history": ("Earlier transfer", "#8a96a8", 1.8, "solid"),
-    "edge-hop2": ("Earlier transfer (hop 2)", "#8a96a8", 1.6, "dash"),
-    "edge-event": ("Selected transaction", "#d9480f", 4.5, "solid"),
+    "edge-history": ("Earlier transfer", "#8fa69c", 1.8, "solid"),
+    "edge-hop2": ("Earlier transfer (hop 2)", "#8fa69c", 1.6, "dash"),
+    "edge-event": ("Selected transaction", "#b4261a", 4.5, "solid"),
 }
 NODE_STYLE = {  # tag: (legend name, colour, marker size)
     "node-payer": ("Payer", "#1d4ed8", 30),
     "node-payee": ("Payee", "#0f766e", 30),
-    "node-self": ("Payer and payee (self-transfer)", "#7c3aed", 30),
-    "node-other": ("Other account", "#64748b", 15),
+    "node-self": ("Payer and payee (self-transfer)", "#b7791f", 30),
+    "node-other": ("Other account", "#5d736b", 15),
 }
 OUTLINE = "#ffffff"
 GAP_X, GAP_Y = 0.95, 0.36  # two accounts closer than this in BOTH directions are separated (labels are wide)
@@ -285,9 +285,9 @@ def figure(ctx: dict) -> go.Figure:
         if focus:
             short = {"node-payer": "Payer", "node-payee": "Payee", "node-self": "Payer = payee"}[tag]
             for n in ns:
-                ann.append(dict(x=pos[n][0], y=pos[n][1], xref="x", yref="y", showarrow=False, yshift=-31,
+                ann.append(dict(x=pos[n][0], y=pos[n][1], xref="x", yref="y", showarrow=False, yshift=31 if tag == "node-payee" else -31,
                                 text=f"<b>{short}</b> · {html.escape(n.split(':', 1)[1])}", name="label-" + tag,
-                                font=dict(size=12.5, color="#111827"), bgcolor="rgba(255,255,255,0.94)",
+                                font=dict(size=12.5, color="#10241f"), bgcolor="rgba(246,249,245,0.94)",
                                 bordercolor=color, borderwidth=1.5, borderpad=3))
         fig.add_trace(go.Scatter(
             x=[pos[n][0] for n in ns], y=[pos[n][1] for n in ns], mode="markers" if focus else "markers+text",
@@ -308,7 +308,7 @@ def figure(ctx: dict) -> go.Figure:
         annotations=ann, showlegend=True, legend_traceorder="normal", hovermode="closest", height=520, dragmode="pan",
         legend=dict(orientation="h", y=-0.02, yanchor="top", x=0, font=dict(size=12), itemclick="toggle"),
         margin=dict(l=10, r=10, t=10, b=10), font=dict(size=12),
-        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#cbd5e1", font=dict(size=13, color="#111827"), align="left"),
+        hoverlabel=dict(bgcolor="#f6f9f5", bordercolor="#9bb3a9", font=dict(size=13, color="#10241f"), align="left"),
         xaxis=dict(visible=False, range=[x0, x1], fixedrange=False),
         yaxis=dict(visible=False, range=[y0, y1], scaleanchor="x", scaleratio=1, fixedrange=False),
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",

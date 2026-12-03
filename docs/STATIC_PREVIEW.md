@@ -94,9 +94,14 @@ Serve the folder over HTTP.
     every transfer and account. On a phone the graph keeps role labels only (account names stay in the hover and the
     timeline); in dark mode it switches palette without recomputing anything;
   * transaction details, with a link to the source CSV;
-  * timeline and per-currency summary;
+  * timeline and per-currency summary; each timeline line number scrolls to its transfer in the graph and opens
+    its details;
   * downloads: the case report as HTML or JSON;
-  * labels: reveal them for the current view, which adds a label column and the labelled report downloads.
+  * labels: reveal them for the current view, which adds a label column and the labelled report downloads. Revealed
+    labels are drawn in their own violet ink, apart from the observed data.
+* **Design:** every transaction shows its line in the source CSV as a serial number (No. 000123); red marks only the
+  selected transfer. The typeface, Public Sans, is hosted with the site under the SIL Open Font License. The design
+  system is recorded in `DESIGN.md`.
 * **Navigation:**
   * only the latest navigation is rendered: a slow, older response (case data or labels) is ignored if the visitor
     has moved on;

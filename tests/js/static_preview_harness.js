@@ -114,7 +114,7 @@ function makeEnv(opts = {}) {
 const read = rel => JSON.parse(fs.readFileSync(path.join(SITE, rel), "utf8"));
 function pageState(env) {
   const h1 = (env.appHTML.match(/<h1[^>]*>([^<]*)<\/h1>/) || [])[1] || null;
-  const tx = (env.appHTML.match(/Transaction · line (\d+)/) || [])[1] || null;
+  const tx = (env.appHTML.match(/data-source-line="(\d+)"/) || [])[1] || null;
   const reports = [...env.appHTML.matchAll(/href="(reports\/[^"]+)"/g)].map(m => m[1]);
   return {hash: env.location.hash, h1, title: env.document.title, transactionLine: tx ? Number(tx) : null,
           reports, hasRetro: /class="retro"/.test(env.appHTML), status: env.status.textContent,
@@ -257,6 +257,23 @@ async function preparationIsPure() {
   return out;
 }
 
+// every drawn transfer has a timeline line button, and every button names a transfer drawn in the graph
+async function timelineLinks() {
+  const env = makeEnv({graphWidth: 900});
+  env.start(); await settle();
+  const out = {};
+  for (const c of ["circular", "collection-hub", "payroll-like"]) for (const v of ["hop1", "hop2"]) {
+    env.navigate(`#/case/${c}/${v}`); await settle();
+    const p = read(`data/cases/${c}-${v}.json`);
+    const buttons = [...env.appHTML.matchAll(/class="line-btn" data-line="(\d+)"/g)].map(m => Number(m[1]));
+    const hover = [];
+    for (const tr of p.figure.data) if (String(tr.meta || "").endsWith("-hover")) for (const t of tr.hovertext) hover.push(Number(/<b>Line (\d+)<\/b>/.exec(t)[1]));
+    out[`${c}-${v}`] = {buttons: buttons.sort((x, y) => x - y), edges: p.case.context.edges.map(e => e.source_line).sort((x, y) => x - y),
+                        hover: hover.sort((x, y) => x - y), inspectorLine: pageState(env).transactionLine, event: p.case.source_line};
+  }
+  return out;
+}
+
 const unhandled = [];   // an async error escaping app.js (for example from route) is a failure, not a crash
 process.on("unhandledRejection", e => unhandled.push(String(e && e.message || e)));
 
@@ -266,7 +283,7 @@ process.on("unhandledRejection", e => unhandled.push(String(e && e.message || e)
                      revealHidePhone: () => revealHideCycles({graphWidth: 343}),
                      revealHideDesktopDark: () => revealHideCycles({graphWidth: 900, dark: true}),
                      revisitPhone: () => revisitCachedCase({graphWidth: 343}),
-                     revisitDesktop: () => revisitCachedCase({graphWidth: 900})};
+                     revisitDesktop: () => revisitCachedCase({graphWidth: 900}), timelineLinks};
   for (const [name, fn] of Object.entries(scenarios)) {
     try { out[name] = await fn(); } catch (e) { out[name] = {harnessError: String(e && e.stack || e)}; }
   }

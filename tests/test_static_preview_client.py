@@ -85,7 +85,7 @@ def test_index_keeps_the_skip_link_target():
 # ---- graph preparation never modifies the cached figure (regression: repeated compact scaling 21 -> 15 -> 11 px)
 
 PHONE = {"payerSize": 21, "payeeSize": 21, "otherSize": 11, "otherMode": "markers", "eventStandoff": 11,
-         "chips": [["<b>Payer</b>", -22, 11], ["<b>Payee</b>", -22, 11]], "payerColor": "#1d4ed8"}
+         "chips": [["<b>Payer</b>", -22, 11], ["<b>Payee</b>", 22, 11]], "payerColor": "#1d4ed8"}
 DESKTOP_DARK = {"payerSize": 30, "payeeSize": 30, "otherSize": 15, "otherMode": "markers+text", "eventStandoff": 16,
                 "payerColor": "#7aa2ff"}
 
@@ -132,3 +132,11 @@ def test_both_pages_share_the_same_prepare_figure():
     app = (ROOT / "src/fni/explorer/static_preview/app.js").read_text()
     assert extract(app) == extract(LOCAL_INDEX.read_text())
     assert "JSON.parse(JSON.stringify(original))" in extract(app)
+
+
+def test_every_drawn_transfer_has_a_timeline_link_to_the_graph(results):
+    views = results["timelineLinks"]
+    assert len(views) == 6
+    for key, r in views.items():
+        assert r["buttons"] == r["edges"] == r["hover"], key     # one line button per drawn transfer, all in the graph
+        assert r["inspectorLine"] == r["event"], key             # the inspector names the selected transaction's line

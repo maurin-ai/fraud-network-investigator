@@ -87,6 +87,8 @@ def test_source_hash_licensing_and_no_ibm_content(site):
     assert _sha(site / ov["source_csv"]) == ds["source_csv_sha256"] == _sha(SAMPLE)
     assert ds["license"]["spdx"] == "MIT" and ov["model"]["available"] is False
     assert (site / "LICENSE.txt").read_text() == (ROOT / "LICENSE").read_text()
+    assert _sha(site / "assets/PublicSans.ttf") == _sha(ROOT / "src/fni/explorer/static_preview/PublicSans.ttf")
+    assert (site / "assets/PublicSans-OFL.txt").read_text() == (ROOT / "src/fni/explorer/static_preview/PublicSans-OFL.txt").read_text()
     for rep in (site / "reports").glob("*.json"):
         r = _json(rep)
         assert r["dataset"]["source_csv_sha256"] == ds["source_csv_sha256"] and r["dataset"]["license"]["spdx"] == "MIT"

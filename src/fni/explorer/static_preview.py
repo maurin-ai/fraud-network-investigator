@@ -109,7 +109,9 @@ def _build_site(site: Path, root: Path) -> dict:
                 views.append({**v, "data": f"data/cases/{key}.json", "labels": f"data/labels/{key}.json",
                               "report_html": f"reports/fni-case-{key}.html", "report_json": f"reports/fni-case-{key}.json",
                               "report_html_labels": f"reports/fni-case-{key}-with-labels.html",
-                              "report_json_labels": f"reports/fni-case-{key}-with-labels.json"})
+                              "report_json_labels": f"reports/fni-case-{key}-with-labels.json",
+                              "counts": {"accounts": case["context"]["counts"]["nodes_shown"],
+                                         "earlier_transfers": case["context"]["counts"]["history_edges_shown"]}})
             cases_out.append({**{k: g[k] for k in ("id", "title", "summary", "inspect", "structure", "event")},
                               "default_view": "hop2" if g["limits"]["hops"] == 2 else "hop1", "views": views})
     overview = {
@@ -123,7 +125,7 @@ def _build_site(site: Path, root: Path) -> dict:
     _write_json(site / "data/overview.json", overview)
     (site / "assets").mkdir(exist_ok=True)
     (site / "assets/plotly.min.js").write_text(js, encoding="utf-8")
-    for name in ("index.html", "app.js", "style.css"):
+    for name in ("index.html", "app.js", "style.css", "PublicSans.ttf", "PublicSans-OFL.txt"):
         dst = site / ("index.html" if name == "index.html" else f"assets/{name}")
         shutil.copyfile(STATIC_DIR / name, dst)
     text = notices_text()
